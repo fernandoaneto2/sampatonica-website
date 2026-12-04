@@ -24,3 +24,12 @@ Remova registros A/CNAME antigos de `@` e `www` que apontem para outro lugar. HT
 
 ## Formulário de proposta
 Continua apenas validando localmente (como no Lovable). Destino de envio (e-mail/WhatsApp) fica para a próxima etapa — ver TODO em `src/components/site/proposal-form.tsx`.
+
+## Segurança
+- **Dependências:** `@tanstack/react-start` 1.168.61 e `@tanstack/react-router` 1.170.42 (corrige CVE-2026-102989 / GHSA-qx66-fv34-fjm8, XSS que bloqueava o deploy na Vercel). Nunca usar `DANGEROUSLY_DEPLOY_VULNERABLE_TANSTACK_START_XSS`.
+- **Cabeçalhos HTTP** (`vercel.json`): HSTS, CSP restritiva (só o próprio domínio + Google Fonts), `X-Frame-Options: DENY` (anti-clickjacking), `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP.
+- **Pendências conhecidas do `npm audit` (sem impacto em produção):**
+  - `vite` 8.1.5 — falhas só do servidor de desenvolvimento local. A 8.4.1 exige `rolldown` mais novo e quebrou o build; atualizar junto com o `@lovable.dev/vite-tanstack-config`.
+  - `zod` 3.x — DoS ao validar coleções enormes; o formulário só valida strings, no navegador.
+- **Formulário:** não envia dados a nenhum servidor hoje. Ao conectar e-mail/WhatsApp, validar também no servidor, limitar tamanho e adicionar proteção anti-spam (honeypot ou Turnstile).
+- Rode `npm audit` a cada atualização e mantenha o Dependabot ativo no GitHub (Settings → Code security).
