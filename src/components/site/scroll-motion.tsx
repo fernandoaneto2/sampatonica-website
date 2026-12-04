@@ -70,8 +70,8 @@ export function useHeroMedia<T extends HTMLElement>(): RefObject<T | null> {
     const el = ref.current;
     if (!el) return;
     const p = clamp(y / (vh * 0.85));
-    el.style.transform = `translate3d(0, ${(p * 26 * amp).toFixed(2)}px, 0) scale(${(
-      1 + p * 0.038 * (amp || 0)
+    el.style.transform = `translate3d(0, ${(p * 34 * amp).toFixed(2)}px, 0) scale(${(
+      1 + p * 0.055 * (amp || 0)
     ).toFixed(4)})`;
   });
   return ref;
@@ -84,13 +84,13 @@ export function useHeroText<T extends HTMLElement>(): RefObject<T | null> {
     const el = ref.current;
     if (!el) return;
     const p = clamp(y / (vh * 0.8));
-    el.style.transform = `translate3d(0, ${(-p * 58 * amp).toFixed(2)}px, 0)`;
-    el.style.opacity = amp === 0 ? "1" : (1 - p * 0.85).toFixed(3);
+    el.style.transform = `translate3d(0, ${(-p * 44 * amp).toFixed(2)}px, 0)`;
+    el.style.opacity = amp === 0 ? "1" : (1 - p * 0.68).toFixed(3);
   });
   return ref;
 }
 
-/** Hero overlay: contrast deepens almost imperceptibly. */
+/** Hero overlay: the dark gradient settles in as the page is scrolled. */
 export function useHeroOverlay<T extends HTMLElement>(): RefObject<T | null> {
   const ref = useRef<T>(null);
   useScrollFrame((y, vh, amp) => {
@@ -101,7 +101,7 @@ export function useHeroOverlay<T extends HTMLElement>(): RefObject<T | null> {
       return;
     }
     const p = clamp(y / (vh * 0.85));
-    el.style.opacity = (1 + p * 0.25).toFixed(3);
+    el.style.opacity = (0.72 + p * 0.28).toFixed(3);
   });
   return ref;
 }
