@@ -34,7 +34,7 @@ export const PROJECT_TYPES = [
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 const fieldClass =
-  "mt-2 w-full border-0 border-b border-ink-border bg-transparent px-0 py-3 text-sm text-ink-foreground outline-none transition-colors placeholder:text-ink-muted/60 focus:border-ink-foreground";
+  "mt-2 w-full border-0 border-b border-ink-border bg-transparent px-0 py-3 text-base md:text-sm text-ink-foreground outline-none transition-colors placeholder:text-ink-muted/60 focus:border-ink-foreground";
 const labelClass = "block text-xs font-medium text-ink-muted";
 
 export function ProposalForm({
