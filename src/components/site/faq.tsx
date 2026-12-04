@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/accordion";
 import { SectionHeading } from "./section-heading";
 
-const faqs = [
+export const faqs = [
   {
     q: "Com quanta antecedência devo falar com vocês?",
     a: "A antecedência ideal depende da data, do porte e da complexidade do evento. Envie o briefing com a maior antecedência possível e avaliamos a viabilidade de cada data com franqueza, sem prometer o que não podemos entregar bem.",

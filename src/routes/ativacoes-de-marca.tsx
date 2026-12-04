@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl, landingSchema, shareImageMeta } from "@/lib/seo";
 import { LandingPage, type LandingContent } from "@/components/site/landing-page";
 
 const TITLE = "Ativações de Marca com Coquetelaria em São Paulo | Sampatonica";
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/ativacoes-de-marca")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/ativacoes-de-marca" },
+      { property: "og:url", content: absoluteUrl("/ativacoes-de-marca") },
+      ...shareImageMeta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/ativacoes-de-marca" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/ativacoes-de-marca") }],
+    scripts: [landingSchema("/ativacoes-de-marca", TITLE, DESCRIPTION)],
   }),
   component: () => <LandingPage content={content} />,
 });

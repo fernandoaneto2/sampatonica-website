@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl, landingSchema, shareImageMeta } from "@/lib/seo";
 import { LandingPage, type LandingContent } from "@/components/site/landing-page";
 
 const TITLE = "Locação de Copos, Taças e Material de Bar em São Paulo | Sampatonica";
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/locacao-copos-material-bar")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/locacao-copos-material-bar" },
+      { property: "og:url", content: absoluteUrl("/locacao-copos-material-bar") },
+      ...shareImageMeta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/locacao-copos-material-bar" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/locacao-copos-material-bar") }],
+    scripts: [landingSchema("/locacao-copos-material-bar", TITLE, DESCRIPTION)],
   }),
   component: () => <LandingPage content={content} />,
 });

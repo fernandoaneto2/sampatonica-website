@@ -10,7 +10,8 @@ import {
   useHeroOverlay,
   useHeroText,
 } from "@/components/site/scroll-motion";
-import { Faq } from "@/components/site/faq";
+import { Faq, faqs } from "@/components/site/faq";
+import { absoluteUrl, faqSchema, shareImageMeta } from "@/lib/seo";
 
 import heroImg from "@/assets/hero-bartender.jpg";
 import svcCorporativo from "@/assets/svc-corporativo.jpg";
@@ -36,10 +37,12 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: absoluteUrl("/") },
+      ...shareImageMeta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
+    scripts: [faqSchema(faqs)],
   }),
   component: Home,
 });

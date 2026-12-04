@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl, landingSchema, shareImageMeta } from "@/lib/seo";
 import { LandingPage, type LandingContent } from "@/components/site/landing-page";
 
 const TITLE = "Masterclasses e Treinamentos de Coquetelaria | Sampatonica";
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/masterclasses")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/masterclasses" },
+      { property: "og:url", content: absoluteUrl("/masterclasses") },
+      ...shareImageMeta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/masterclasses" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/masterclasses") }],
+    scripts: [landingSchema("/masterclasses", TITLE, DESCRIPTION)],
   }),
   component: () => <LandingPage content={content} />,
 });

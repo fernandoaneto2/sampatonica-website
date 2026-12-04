@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl, landingSchema, shareImageMeta } from "@/lib/seo";
 import { LandingPage, type LandingContent } from "@/components/site/landing-page";
 
 const TITLE = "Bar para Casamentos e Celebrações em São Paulo | Sampatonica";
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/casamentos")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/casamentos" },
+      { property: "og:url", content: absoluteUrl("/casamentos") },
+      ...shareImageMeta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/casamentos" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/casamentos") }],
+    scripts: [landingSchema("/casamentos", TITLE, DESCRIPTION)],
   }),
   component: () => <LandingPage content={content} />,
 });

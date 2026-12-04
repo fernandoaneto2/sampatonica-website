@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl, landingSchema, shareImageMeta } from "@/lib/seo";
 import { LandingPage, type LandingContent } from "@/components/site/landing-page";
 
 const TITLE = "Bar para Eventos Corporativos em São Paulo | Sampatonica";
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/eventos-corporativos")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/eventos-corporativos" },
+      { property: "og:url", content: absoluteUrl("/eventos-corporativos") },
+      ...shareImageMeta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/eventos-corporativos" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/eventos-corporativos") }],
+    scripts: [landingSchema("/eventos-corporativos", TITLE, DESCRIPTION)],
   }),
   component: () => <LandingPage content={content} />,
 });
