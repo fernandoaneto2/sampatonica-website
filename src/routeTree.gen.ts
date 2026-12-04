@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtivacoesDeMarcaRouteImport } from './routes/ativacoes-de-marca'
 import { Route as BarParaEventosSaoPauloRouteImport } from './routes/bar-para-eventos-sao-paulo'
 import { Route as CasamentosRouteImport } from './routes/casamentos'
+import { Route as CrieSeuBarRouteImport } from './routes/crie-seu-bar'
 import { Route as EventosCorporativosRouteImport } from './routes/eventos-corporativos'
 import { Route as LocacaoCoposMaterialBarRouteImport } from './routes/locacao-copos-material-bar'
 import { Route as MasterclassesRouteImport } from './routes/masterclasses'
@@ -37,6 +38,11 @@ const CasamentosRoute = CasamentosRouteImport.update({
   path: '/casamentos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CrieSeuBarRoute = CrieSeuBarRouteImport.update({
+  id: '/crie-seu-bar',
+  path: '/crie-seu-bar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventosCorporativosRoute = EventosCorporativosRouteImport.update({
   id: '/eventos-corporativos',
   path: '/eventos-corporativos',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/ativacoes-de-marca': typeof AtivacoesDeMarcaRoute
   '/bar-para-eventos-sao-paulo': typeof BarParaEventosSaoPauloRoute
   '/casamentos': typeof CasamentosRoute
+  '/crie-seu-bar': typeof CrieSeuBarRoute
   '/eventos-corporativos': typeof EventosCorporativosRoute
   '/locacao-copos-material-bar': typeof LocacaoCoposMaterialBarRoute
   '/masterclasses': typeof MasterclassesRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/ativacoes-de-marca': typeof AtivacoesDeMarcaRoute
   '/bar-para-eventos-sao-paulo': typeof BarParaEventosSaoPauloRoute
   '/casamentos': typeof CasamentosRoute
+  '/crie-seu-bar': typeof CrieSeuBarRoute
   '/eventos-corporativos': typeof EventosCorporativosRoute
   '/locacao-copos-material-bar': typeof LocacaoCoposMaterialBarRoute
   '/masterclasses': typeof MasterclassesRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/ativacoes-de-marca': typeof AtivacoesDeMarcaRoute
   '/bar-para-eventos-sao-paulo': typeof BarParaEventosSaoPauloRoute
   '/casamentos': typeof CasamentosRoute
+  '/crie-seu-bar': typeof CrieSeuBarRoute
   '/eventos-corporativos': typeof EventosCorporativosRoute
   '/locacao-copos-material-bar': typeof LocacaoCoposMaterialBarRoute
   '/masterclasses': typeof MasterclassesRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/ativacoes-de-marca'
     | '/bar-para-eventos-sao-paulo'
     | '/casamentos'
+    | '/crie-seu-bar'
     | '/eventos-corporativos'
     | '/locacao-copos-material-bar'
     | '/masterclasses'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/ativacoes-de-marca'
     | '/bar-para-eventos-sao-paulo'
     | '/casamentos'
+    | '/crie-seu-bar'
     | '/eventos-corporativos'
     | '/locacao-copos-material-bar'
     | '/masterclasses'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/ativacoes-de-marca'
     | '/bar-para-eventos-sao-paulo'
     | '/casamentos'
+    | '/crie-seu-bar'
     | '/eventos-corporativos'
     | '/locacao-copos-material-bar'
     | '/masterclasses'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   AtivacoesDeMarcaRoute: typeof AtivacoesDeMarcaRoute
   BarParaEventosSaoPauloRoute: typeof BarParaEventosSaoPauloRoute
   CasamentosRoute: typeof CasamentosRoute
+  CrieSeuBarRoute: typeof CrieSeuBarRoute
   EventosCorporativosRoute: typeof EventosCorporativosRoute
   LocacaoCoposMaterialBarRoute: typeof LocacaoCoposMaterialBarRoute
   MasterclassesRoute: typeof MasterclassesRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CasamentosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crie-seu-bar': {
+      id: '/crie-seu-bar'
+      path: '/crie-seu-bar'
+      fullPath: '/crie-seu-bar'
+      preLoaderRoute: typeof CrieSeuBarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/eventos-corporativos': {
       id: '/eventos-corporativos'
       path: '/eventos-corporativos'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AtivacoesDeMarcaRoute: AtivacoesDeMarcaRoute,
   BarParaEventosSaoPauloRoute: BarParaEventosSaoPauloRoute,
   CasamentosRoute: CasamentosRoute,
+  CrieSeuBarRoute: CrieSeuBarRoute,
   EventosCorporativosRoute: EventosCorporativosRoute,
   LocacaoCoposMaterialBarRoute: LocacaoCoposMaterialBarRoute,
   MasterclassesRoute: MasterclassesRoute,

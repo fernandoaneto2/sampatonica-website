@@ -11,6 +11,14 @@ import {
   useHeroText,
 } from "@/components/site/scroll-motion";
 import { Faq, faqs } from "@/components/site/faq";
+import { BarBuilderTeaser } from "@/components/site/bar-builder";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import { absoluteUrl, faqSchema, shareImageMeta } from "@/lib/seo";
 
 import heroImg from "@/assets/hero-bartender.jpg";
@@ -23,7 +31,7 @@ import svcLocacao from "@/assets/svc-locacao.jpg";
 import workDiageo from "@/assets/work-diageo.jpg";
 import workActivation from "@/assets/work-activation.jpg";
 import workWedding from "@/assets/work-wedding.jpg";
-import bandBartender from "@/assets/band-bartender.jpg";
+import diageoBand from "@/assets/diageo-approved.png";
 
 const TITLE = "Sampatonica | Bar, Coquetelaria e Hospitality para Eventos em São Paulo";
 const DESCRIPTION =
@@ -139,8 +147,8 @@ function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="bg-ink text-ink-foreground">
-        <div className="grid lg:min-h-[88svh] lg:grid-cols-[45fr_55fr]">
+      <section className="relative bg-ink text-ink-foreground lg:h-[124svh]">
+        <div className="grid lg:sticky lg:top-0 lg:h-svh lg:min-h-svh lg:grid-cols-[45fr_55fr]">
           <div className="flex items-center px-5 pt-28 pb-14 md:px-10 md:pt-36 md:pb-20 lg:pt-24 lg:pb-20 xl:px-16">
             <div ref={heroText} className="max-w-xl will-change-transform">
               <div className="animate-rise">
@@ -188,8 +196,8 @@ function Home() {
               <img
                 src={heroImg}
                 alt="Bartender finalizando um coquetel em taça coupe"
-                width={1200}
-                height={1500}
+                width={1672}
+                height={941}
                 className="h-full w-full object-cover"
               />
             </div>
@@ -237,51 +245,73 @@ function Home() {
       </section>
 
       {/* SERVICES */}
-      <section id="servicos" className="scroll-mt-20 bg-background py-20 md:py-28">
+      <section id="servicos" className="scroll-mt-24 bg-background py-14 md:py-28">
         <div className="container-editorial">
           <Reveal>
-            <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+            <div className="grid gap-5 md:gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
               <div>
                 <p className="eyebrow text-muted-foreground">Nossos serviços</p>
-                <h2 className="mt-5 max-w-xl text-3xl leading-[1.1] md:text-[2.9rem]">
+                <h2 className="mt-4 max-w-xl text-[2.45rem] leading-[1.04] md:mt-5 md:text-[2.9rem] md:leading-[1.1]">
                   Soluções completas em bar e coquetelaria.
                 </h2>
               </div>
-              <p className="max-w-md text-sm leading-[1.8] text-muted-foreground lg:pb-2">
+              <p className="max-w-md text-[0.98rem] leading-[1.65] text-muted-foreground md:text-sm md:leading-[1.8] lg:pb-2">
                 Cada projeto é desenhado para o contexto do evento: público, espaço, ritmo e
                 objetivo.
               </p>
             </div>
           </Reveal>
 
-          <div className="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service, index) => (
-              <Reveal key={service.title} delay={180 + index * 110}>
-                <Link to={service.to} className="group block">
-                  <MaskReveal delay={220 + index * 110}>
-                    <div className="overflow-hidden bg-ink">
-                      <img
-                        src={service.image}
-                        alt={service.title}
-                        loading="lazy"
-                        width={900}
-                        height={1100}
-                        className="aspect-4/3 w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.02]"
-                      />
-                    </div>
-                  </MaskReveal>
-                  <h3 className="mt-5 text-xl leading-snug">{service.title}</h3>
-                  <p className="mt-2 text-sm leading-[1.7] text-muted-foreground">{service.text}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.16em] uppercase transition-opacity group-hover:opacity-70">
-                    Saiba mais
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+          <Carousel
+            opts={{ align: "start", loop: false, dragFree: false, watchDrag: true }}
+            className="mt-10 md:mt-14"
+          >
+            <CarouselContent className="-ml-4 md:-ml-6">
+              {services.map((service, index) => (
+                <CarouselItem
+                  key={service.title}
+                  className="basis-[92%] pl-4 sm:basis-[62%] md:basis-[48%] md:pl-6 lg:basis-[40%] xl:basis-[36%]"
+                >
+                  <Reveal delay={140 + index * 70}>
+                    <Link to={service.to} className="group block">
+                      <MaskReveal delay={180 + index * 70}>
+                        <div className="overflow-hidden bg-ink">
+                          <img
+                            src={service.image}
+                            alt={service.title}
+                            loading="lazy"
+                            width={900}
+                            height={1100}
+                            draggable={false}
+                            className="aspect-[4/3] w-full select-none object-cover transition-transform duration-[900ms] ease-out md:aspect-[4/5] group-hover:scale-[1.025]"
+                          />
+                        </div>
+                      </MaskReveal>
+                      <h3 className="mt-5 max-w-md text-[1.75rem] leading-[1.08] md:mt-6 md:text-[1.7rem] md:leading-[1.1]">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2.5 max-w-md pr-4 text-[0.98rem] leading-[1.6] text-muted-foreground md:mt-3 md:pr-0 md:text-base md:leading-[1.75]">
+                        {service.text}
+                      </p>
+                    </Link>
+                  </Reveal>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-6 flex items-center justify-between gap-3 md:mt-8 md:justify-end">
+              <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase md:hidden">
+                Deslize para explorar →
+              </p>
+              <div className="flex items-center gap-3">
+                <CarouselPrevious aria-label="Serviço anterior" className="static h-11 w-11 translate-y-0" />
+                <CarouselNext aria-label="Próximo serviço" className="static h-11 w-11 translate-y-0" />
+              </div>
+            </div>
+          </Carousel>
         </div>
       </section>
+
+      <BarBuilderTeaser />
 
       {/* FEATURED WORK */}
       <section id="trabalhos" className="scroll-mt-20 bg-paper-deep py-20 md:py-28">
@@ -321,7 +351,7 @@ function Home() {
                         loading="lazy"
                         width={1100}
                         height={1300}
-                        className="aspect-3/4 w-full object-cover"
+                        className="aspect-[16/10] w-full object-cover"
                       />
                     </Parallax>
                   </MaskReveal>
@@ -380,38 +410,41 @@ function Home() {
       </section>
 
       {/* DIAGEO BAND */}
-      <section id="diageo" className="scroll-mt-20 bg-ink text-ink-foreground">
-        <div className="grid lg:grid-cols-[38fr_62fr]">
-          <div className="relative h-64 overflow-hidden md:h-96 lg:h-full">
-            <Parallax from={34} to={-34} scaleFrom={1.08} scaleTo={1.02} className="h-full">
-              <img
-                src={bandBartender}
-                alt="Bartenders preparando drinks durante um evento"
-                loading="lazy"
-                width={1000}
-                height={1200}
-                className="h-full min-h-64 w-full object-cover md:min-h-96"
-              />
-            </Parallax>
-            <div className="absolute inset-0 bg-ink/25" aria-hidden />
-          </div>
-          <div className="grid items-center gap-10 px-5 py-16 md:px-10 md:py-24 lg:grid-cols-[1fr_auto] xl:px-16">
-            <Reveal className="max-w-2xl">
-              <p className="eyebrow text-amber">Parcerias que constroem histórias</p>
-              <h2 className="mt-5 text-3xl leading-[1.12] md:text-[2.6rem]">
-                Mais de uma década de projetos recorrentes com a Diageo.
-              </h2>
-              <p className="mt-6 text-sm leading-[1.8] text-ink-muted md:text-base">
-                Happy hours, masterclasses, ativações e celebrações corporativas em formatos e
-                escalas diferentes. Relações longas se constroem entregando bem, repetidamente.
-              </p>
-            </Reveal>
-            <Reveal delay={220}>
-              <p className="text-lg font-semibold tracking-[0.3em] text-ink-foreground/70 uppercase lg:pl-8">
-                Diageo
-              </p>
-            </Reveal>
-          </div>
+      <section
+        id="diageo"
+        aria-labelledby="diageo-heading"
+        className="scroll-mt-20 overflow-hidden bg-ink"
+      >
+        <div className="hidden md:block">
+          <img
+            src={diageoBand}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            width={2159}
+            height={728}
+            className="block h-auto w-full"
+          />
+        </div>
+        <div className="bg-ink px-5 py-14 text-ink-foreground md:hidden">
+          <p className="eyebrow text-amber">Parcerias que constroem histórias</p>
+          <h2 id="diageo-heading" className="mt-5 text-3xl leading-[1.12]">
+            Mais de uma década de projetos recorrentes com a Diageo.
+          </h2>
+          <p className="mt-5 text-sm leading-[1.8] text-ink-muted">
+            Happy hours, masterclasses, ativações e celebrações corporativas em formatos e escalas
+            diferentes. Relações longas se constroem entregando bem, repetidamente.
+          </p>
+          <p className="mt-9 text-sm font-semibold tracking-[0.3em] uppercase">Diageo</p>
+        </div>
+        <div className="sr-only md:block">
+          <h2 id="diageo-heading-desktop">
+            Mais de uma década de projetos recorrentes com a Diageo.
+          </h2>
+          <p>
+            Happy hours, masterclasses, ativações e celebrações corporativas em formatos e escalas
+            diferentes.
+          </p>
         </div>
       </section>
 

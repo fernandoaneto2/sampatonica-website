@@ -1,0 +1,272 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+/**
+ * Estimativa do "Crie seu bar".
+ * Roda SOMENTE no servidor (server function): a tabela de preços nunca é
+ * enviada ao navegador — o visitante recebe apenas o resultado.
+ */
+
+const inputSchema = z.object({
+  eventType: z.enum(["corporate", "brand", "wedding", "private", "masterclass"]),
+  pax: z.number().int().min(10).max(5000),
+  durationHours: z.number().min(1).max(12),
+  experience: z.enum(["fast", "full", "authorial", "brand", "recommend"]),
+  drinks: z
+    .array(
+      z.enum(["gin", "vodka", "tequila", "whisky", "rum-cachaca", "sparkling", "zero-proof", "recommend"]),
+    )
+    .min(1)
+    .max(8),
+  alcoholProvider: z.enum(["sampatonica", "client", "recommend"]),
+  scope: z.enum(["full", "bar-team", "team-only", "rental", "recommend"]),
+  location: z.string().trim().min(2).max(160),
+  personality: z.enum(["elegant", "vibrant", "classic", "unexpected"]),
+});
+
+export type BarEstimateInput = z.infer<typeof inputSchema>;
+
+export type BarEstimate = {
+  format: string;
+  cocktailCount: number;
+  includeZeroProof: boolean;
+  drinkDirection: string[];
+  alcoholProviderLabel: string;
+  bartenders: number;
+  backBar: number;
+  producer: boolean;
+  priceMode: "estimate" | "manual";
+  estimatedLow: number | null;
+  estimatedHigh: number | null;
+  pricePerGuestLow: number | null;
+  pricePerGuestHigh: number | null;
+  pricingLabel: string;
+  scopeSummary: string[];
+  note: string;
+};
+
+const bartenderAnchors: [number, number][] = [
+  [20, 2],
+  [50, 2],
+  [70, 3],
+  [100, 3],
+  [120, 4],
+  [240, 6],
+  [300, 7],
+  [800, 10],
+];
+
+function bartendersForPax(pax: number) {
+  if (pax <= bartenderAnchors[0]![0]) return bartenderAnchors[0]![1];
+  for (let i = 1; i < bartenderAnchors.length; i++) {
+    const [rightPax, rightStaff] = bartenderAnchors[i]!;
+    const [leftPax, leftStaff] = bartenderAnchors[i - 1]!;
+    if (pax <= rightPax) {
+      const progress = (pax - leftPax) / (rightPax - leftPax);
+      const interpolated = leftStaff + (rightStaff - leftStaff) * progress;
+      return Math.max(2, Math.round(interpolated));
+    }
+  }
+  const extraPax = pax - 800;
+  return 10 + Math.ceil(extraPax / 200);
+}
+
+function backBarForPax(pax: number) {
+  if (pax <= 50) return 1;
+  return Math.max(1, Math.ceil(pax / 110));
+}
+
+function menuSize(eventType: BarEstimateInput["eventType"], experience: BarEstimateInput["experience"]) {
+  if (experience === "fast") return 2;
+  if (experience === "full") return 3;
+  if (experience === "authorial") return 4;
+  if (experience === "brand") return 4;
+  if (eventType === "brand") return 4;
+  if (eventType === "masterclass") return 3;
+  return 3;
+}
+
+function isSignature(eventType: BarEstimateInput["eventType"], experience: BarEstimateInput["experience"]) {
+  return eventType === "brand" || experience === "brand" || experience === "authorial";
+}
+
+function formatFor(input: BarEstimateInput) {
+  if (input.eventType === "brand")
+    return "Experiência de cocktails criada em torno da marca e de um drink protagonista.";
+  if (input.eventType === "masterclass")
+    return "Experiência conduzida com serviço dimensionado para degustação, apresentação e interação.";
+  if (input.eventType === "wedding")
+    return "Welcome drink seguido de uma operação de bar desenhada para acompanhar o ritmo da celebração.";
+  if (input.eventType === "corporate") {
+    if (input.experience === "fast")
+      return "Bar enxuto, elegante e dimensionado para alta fluidez de serviço.";
+    return "Operação de bar completa, equilibrando experiência, velocidade e consistência.";
+  }
+  return "Bar de cocktails desenhado sob medida para a celebração.";
+}
+
+const drinkLabels: Record<BarEstimateInput["drinks"][number], string> = {
+  gin: "Gin",
+  vodka: "Vodka",
+  tequila: "Tequila",
+  whisky: "Whisky",
+  "rum-cachaca": "Rum / Cachaça",
+  sparkling: "Espumante",
+  "zero-proof": "Sem álcool",
+  recommend: "Seleção Sampatonica",
+};
+
+function scopeSummary(scope: BarEstimateInput["scope"]) {
+  if (scope === "full" || scope === "recommend")
+    return [
+      "Carta de cocktails",
+      "Equipe de bar",
+      "Mise en place",
+      "Insumos",
+      "Gelo",
+      "Copos e taças",
+      "Material de bar",
+      "Logística e operação",
+    ];
+  if (scope === "bar-team")
+    return [
+      "Bar e estações de serviço",
+      "Equipe de bar",
+      "Mise en place operacional",
+      "Material de bar",
+    ];
+  if (scope === "team-only")
+    return ["Equipe de bar", "Coordenação de serviço", "Operação no evento"];
+  return [
+    "Copos e taças",
+    "Utensílios",
+    "Material de bar",
+    "Dimensionamento conforme o evento",
+  ];
+}
+
+function roundTo50(value: number) {
+  return Math.round(value / 50) * 50;
+}
+
+/**
+ * Curva de volume do mercado (Quote Brain interno).
+ * O preço nunca é simplesmente pax × valor fixo.
+ */
+function marketVolumeFactor(pax: number) {
+  if (pax <= 40) return 1;
+  if (pax <= 80) return 0.95;
+  if (pax <= 120) return 0.9;
+  if (pax <= 200) return 0.85;
+  if (pax <= 300) return 0.8;
+  return 0.72;
+}
+
+/**
+ * Ajustes de escopo verificados.
+ * - Duração: 6% por hora em relação à base de 3 horas, entre 0,85 e 1,40.
+ * - Carta: +4% por cocktail acima de 2, limitado a +20%.
+ * - "Operação completa" inclui copos e logística (+3% cada).
+ */
+function marketScopeFactor(input: BarEstimateInput, cocktailCount: number) {
+  let factor = 1;
+  const durationFactor = Math.min(1.4, Math.max(0.85, 1 + 0.06 * (input.durationHours - 3)));
+  factor *= durationFactor;
+  const menuFactor = Math.min(1.2, 1 + 0.04 * Math.max(0, cocktailCount - 2));
+  factor *= menuFactor;
+  if (input.scope === "full" || input.scope === "recommend") {
+    factor *= 1.03;
+    factor *= 1.03;
+  }
+  return factor;
+}
+
+/**
+ * Piso operacional verificado.
+ * Só considera itens que o assistente público conhece: não assume gelo
+ * especial, estrutura física de bar, deslocamento ou alimentação.
+ */
+function operationFloorBRL(
+  input: BarEstimateInput,
+  staffing: { bartenders: number; backBar: number; producer: boolean },
+) {
+  let floor = 1800;
+  floor += staffing.bartenders * 480;
+  floor += staffing.backBar * 360;
+  if (staffing.producer) floor += 900;
+  floor += Math.max(0, input.durationHours - 3) * 240;
+  if (input.scope === "full" || input.scope === "recommend") floor += 400;
+  const minimumBRL = input.eventType === "brand" ? 3500 : 2800;
+  return Math.round(Math.max(minimumBRL, floor));
+}
+
+export function calculateEstimate(input: BarEstimateInput): BarEstimate {
+  const cocktailCount = menuSize(input.eventType, input.experience);
+  const signature = isSignature(input.eventType, input.experience);
+  const bartenders = bartendersForPax(input.pax);
+  const backBar = backBarForPax(input.pax);
+  const producer = input.pax >= 150 || (signature && input.pax >= 80);
+
+  const selectedDrinks = input.drinks.includes("recommend")
+    ? ["Seleção Sampatonica"]
+    : input.drinks.map((drink) => drinkLabels[drink]);
+  const includeZeroProof = input.drinks.includes("zero-proof");
+
+  const baseLow = signature ? 90 : 70;
+  const baseHigh = signature ? 125 : 95;
+  const volume = marketVolumeFactor(input.pax);
+
+  let lowBRL = baseLow * input.pax * volume;
+  let highBRL = baseHigh * input.pax * volume;
+
+  if (input.alcoholProvider === "client") {
+    lowBRL *= 0.62;
+    highBRL *= 0.62;
+  }
+
+  const scopeFactor = marketScopeFactor(input, cocktailCount);
+  lowBRL *= scopeFactor;
+  highBRL *= scopeFactor;
+
+  const floorBRL = operationFloorBRL(input, { bartenders, backBar, producer });
+  if (lowBRL < floorBRL) lowBRL = floorBRL;
+  if (highBRL < lowBRL * 1.1) highBRL = lowBRL * 1.1;
+
+  const autoPrice = input.scope === "full" || input.scope === "recommend";
+  const estimatedLow = autoPrice ? roundTo50(lowBRL) : null;
+  const estimatedHigh = autoPrice ? roundTo50(highBRL) : null;
+  const pricePerGuestLow = estimatedLow !== null ? Math.round(estimatedLow / input.pax) : null;
+  const pricePerGuestHigh = estimatedHigh !== null ? Math.round(estimatedHigh / input.pax) : null;
+
+  const alcoholProviderLabel =
+    input.alcoholProvider === "client"
+      ? "Destilados principais fornecidos pelo cliente / marca"
+      : input.alcoholProvider === "recommend"
+        ? "Estimativa considerando destilados fornecidos pela Sampatonica"
+        : "Destilados principais fornecidos pela Sampatonica";
+
+  return {
+    format: formatFor(input),
+    cocktailCount,
+    includeZeroProof,
+    drinkDirection: selectedDrinks,
+    alcoholProviderLabel,
+    bartenders,
+    backBar,
+    producer,
+    priceMode: autoPrice ? "estimate" : "manual",
+    estimatedLow,
+    estimatedHigh,
+    pricePerGuestLow,
+    pricePerGuestHigh,
+    pricingLabel: signature ? "Experiência signature / ativação" : "Operação premium Sampatonica",
+    scopeSummary: scopeSummary(input.scope),
+    note: autoPrice
+      ? `Estimativa inicial para planejamento. ${alcoholProviderLabel}. Estrutura do espaço, acesso, carta final, gelo especial, estrutura física de bar, deslocamentos e necessidades específicas podem alterar o investimento final.`
+      : "Este escopo é calculado por itens e quantidades. Para não apresentar um valor artificial, a Sampatonica confirma o investimento após revisar os detalhes do evento.",
+  };
+}
+
+export const estimateBar = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => inputSchema.parse(input))
+  .handler(async ({ data }) => calculateEstimate(data));
