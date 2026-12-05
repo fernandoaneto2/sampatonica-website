@@ -191,7 +191,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="relative order-first h-[50svh] min-h-[300px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_52%,transparent_100%)] md:h-[56svh] lg:order-none lg:h-auto lg:min-h-full lg:[mask-image:none]">
+          <div className="relative order-first h-[50svh] min-h-[300px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_52%,transparent_100%)] md:h-[56svh] lg:order-none lg:h-auto lg:min-h-full lg:[mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)]">
             <div ref={heroMedia} className="absolute inset-0 will-change-transform">
               <img
                 src={heroImg}
