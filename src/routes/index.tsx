@@ -70,36 +70,42 @@ const services = [
     title: "Eventos Corporativos",
     text: "Happy hours, confraternizações e encontros de relacionamento.",
     image: svcCorporativo,
+    focus: "50% 42%",
     to: "/eventos-corporativos",
   },
   {
     title: "Ativações de Marca",
     text: "Experiências de produto, cocktails autorais e ações de PDV.",
     image: svcAtivacoes,
+    focus: "50% 45%",
     to: "/ativacoes-de-marca",
   },
   {
     title: "Masterclasses & Experiências",
     text: "Treinamentos, tastings e workshops conduzidos.",
     image: svcMasterclass,
+    focus: "50% 40%",
     to: "/masterclasses",
   },
   {
     title: "Casamentos",
     text: "Bar completo para casamentos e celebrações privadas.",
     image: svcCasamentos,
+    focus: "50% 78%",
     to: "/casamentos",
   },
   {
     title: "Bar & Hospitality",
     text: "Carta, equipe, insumos, montagem e serviço sob medida.",
     image: svcHospitality,
+    focus: "50% 62%",
     to: "/bar-para-eventos-sao-paulo",
   },
   {
     title: "Locação de Copos & Material de Bar",
     text: "Taças, copos, utensílios e equipamentos para eventos.",
     image: svcLocacao,
+    focus: "50% 40%",
     to: "/locacao-copos-material-bar",
   },
 ] as const;
@@ -283,6 +289,7 @@ function Home() {
                             width={900}
                             height={1100}
                             draggable={false}
+                            style={{ objectPosition: service.focus }}
                             className="aspect-[4/3] w-full select-none object-cover transition-transform duration-[900ms] ease-out md:aspect-[4/5] group-hover:scale-[1.025]"
                           />
                         </div>
