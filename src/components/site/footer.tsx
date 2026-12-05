@@ -25,10 +25,10 @@ export function Footer() {
 
         <nav aria-label="Serviços">
           <p className="eyebrow text-ink-muted">Serviços</p>
-          <ul className="mt-5 space-y-3 text-sm text-ink-muted">
+          <ul className="mt-5 space-y-0 text-sm text-ink-muted md:space-y-3">
             {services.map((s) => (
               <li key={s.to}>
-                <Link to={s.to} className="link-underline hover:text-ink-foreground">
+                <Link to={s.to} className="link-underline inline-block py-2 hover:text-ink-foreground md:py-0">
                   {s.label}
                 </Link>
               </li>
@@ -38,19 +38,19 @@ export function Footer() {
 
         <nav aria-label="Institucional">
           <p className="eyebrow text-ink-muted">Sampatonica</p>
-          <ul className="mt-5 space-y-3 text-sm text-ink-muted">
+          <ul className="mt-5 space-y-0 text-sm text-ink-muted md:space-y-3">
             <li>
-              <Link to="/" hash="trabalhos" className="link-underline hover:text-ink-foreground">
+              <Link to="/" hash="trabalhos" className="link-underline inline-block py-2 hover:text-ink-foreground md:py-0">
                 Trabalhos
               </Link>
             </li>
             <li>
-              <Link to="/" hash="diferencial" className="link-underline hover:text-ink-foreground">
+              <Link to="/" hash="diferencial" className="link-underline inline-block py-2 hover:text-ink-foreground md:py-0">
                 Sobre
               </Link>
             </li>
             <li>
-              <Link to="/" hash="proposta" className="link-underline hover:text-ink-foreground">
+              <Link to="/" hash="proposta" className="link-underline inline-block py-2 hover:text-ink-foreground md:py-0">
                 Contato
               </Link>
             </li>

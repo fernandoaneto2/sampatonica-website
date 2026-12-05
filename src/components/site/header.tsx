@@ -75,7 +75,7 @@ export function Header() {
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
-            className="text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground lg:hidden"
+            className="size-11 text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground lg:hidden"
           >
             {open ? <X /> : <Menu />}
           </Button>
@@ -88,8 +88,8 @@ export function Header() {
           open ? "max-h-[32rem] border-t border-ink-border opacity-100" : "max-h-0 opacity-0",
         )}
       >
-        <nav aria-label="Navegação mobile" className="container-editorial grid gap-5 py-7">
-          <NavLinks className="text-xs" onNavigate={() => setOpen(false)} />
+        <nav aria-label="Navegação mobile" className="container-editorial grid gap-1 py-5">
+          <NavLinks className="flex min-h-11 items-center text-xs" onNavigate={() => setOpen(false)} />
           <Link
             to="/"
             hash="proposta"

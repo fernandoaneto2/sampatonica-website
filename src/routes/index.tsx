@@ -149,7 +149,7 @@ function Home() {
       {/* HERO */}
       <section className="relative bg-ink text-ink-foreground lg:h-[124svh]">
         <div className="grid lg:sticky lg:top-0 lg:h-svh lg:min-h-svh lg:grid-cols-[45fr_55fr]">
-          <div className="flex items-center px-5 pt-28 pb-14 md:px-10 md:pt-36 md:pb-20 lg:pt-24 lg:pb-20 xl:px-16">
+          <div className="relative z-10 -mt-24 flex items-center px-5 pt-0 pb-14 md:-mt-28 md:px-10 md:pb-20 lg:mt-0 lg:pt-24 lg:pb-20 xl:px-16">
             <div ref={heroText} className="max-w-xl will-change-transform">
               <div className="animate-rise">
               <p className="eyebrow text-amber">Coquetelaria · Eventos · Hospitality</p>
@@ -182,7 +182,7 @@ function Home() {
                 Precisa só de copos e material de bar?{" "}
                 <Link
                   to="/locacao-copos-material-bar"
-                  className="link-underline text-ink-foreground"
+                  className="link-underline text-ink-foreground max-md:inline-block max-md:py-2"
                 >
                   Ver locação →
                 </Link>
@@ -191,7 +191,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="relative min-h-[58svh] overflow-hidden lg:min-h-full">
+          <div className="relative order-first h-[50svh] min-h-[300px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_52%,transparent_100%)] md:h-[56svh] lg:order-none lg:h-auto lg:min-h-full lg:[mask-image:linear-gradient(to_right,transparent_0%,#000_32%)]">
             <div ref={heroMedia} className="absolute inset-0 will-change-transform">
               <img
                 src={heroImg}
@@ -203,7 +203,7 @@ function Home() {
             </div>
             <div
               ref={heroOverlay}
-              className="absolute inset-0 bg-gradient-to-r from-ink via-ink/20 to-transparent"
+              className="absolute inset-0 bg-gradient-to-r from-ink via-ink/20 to-transparent max-lg:bg-gradient-to-b max-lg:from-ink/70 max-lg:via-transparent max-lg:via-40% max-lg:to-ink"
               aria-hidden
             />
             <p
@@ -327,7 +327,7 @@ function Home() {
               <Link
                 to="/"
                 hash="servicos"
-                className="link-underline shrink-0 text-[0.7rem] font-semibold tracking-[0.16em] uppercase"
+                className="link-underline max-md:inline-flex max-md:min-h-11 max-md:items-center shrink-0 text-[0.7rem] font-semibold tracking-[0.16em] uppercase"
               >
                 Ver todos os trabalhos →
               </Link>
