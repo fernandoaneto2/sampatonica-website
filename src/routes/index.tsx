@@ -33,9 +33,9 @@ import workActivation from "@/assets/work-activation.jpg";
 import workWedding from "@/assets/work-wedding.jpg";
 import diageoBand from "@/assets/diageo-approved.png";
 
-const TITLE = "Sampatonica | Bar, Coquetelaria e Hospitality para Eventos em São Paulo";
+const TITLE = "Sampatonica | Drinks, Bar e Coquetelaria para Eventos em São Paulo";
 const DESCRIPTION =
-  "Eventos corporativos, ativações de marca, masterclasses, casamentos, bar completo e locação de copos e material para eventos em São Paulo.";
+  "Drinks, bar e coquetelaria para eventos em São Paulo: eventos corporativos, ativações de marca, masterclasses, casamentos, festas e locação de copos e material.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,7 +77,7 @@ const services = [
     title: "Ativações de Marca",
     text: "Experiências de produto, cocktails autorais e ações de PDV.",
     image: svcAtivacoes,
-    focus: "50% 45%",
+    focus: "50% 50%",
     to: "/ativacoes-de-marca",
   },
   {
@@ -98,7 +98,7 @@ const services = [
     title: "Bar & Hospitality",
     text: "Carta, equipe, insumos, montagem e serviço sob medida.",
     image: svcHospitality,
-    focus: "50% 62%",
+    focus: "50% 45%",
     to: "/bar-para-eventos-sao-paulo",
   },
   {
@@ -238,7 +238,7 @@ function Home() {
               Confiança de grandes marcas e clientes
             </p>
           </Reveal>
-          <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <ul className="hidden flex-wrap items-center gap-x-8 gap-y-3 md:flex">
             {clients.map((name, index) => (
               <Reveal key={name} delay={120 + index * 70}>
                 <li className="text-[0.7rem] font-semibold tracking-[0.14em] text-foreground/60 uppercase">
@@ -247,6 +247,25 @@ function Home() {
               </Reveal>
             ))}
           </ul>
+        </div>
+        {/* Mobile: nomes rolando horizontalmente */}
+        <div
+          className="mt-5 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] motion-reduce:overflow-x-auto md:hidden"
+        >
+          <div className="animate-marquee flex w-max items-center">
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
+                {clients.map((name) => (
+                  <li
+                    key={name}
+                    className="px-5 text-[0.7rem] font-semibold tracking-[0.14em] whitespace-nowrap text-foreground/60 uppercase"
+                  >
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </section>
 
