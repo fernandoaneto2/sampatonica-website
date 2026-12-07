@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { ProposalSection } from "@/components/site/proposal-section";
@@ -21,8 +20,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { absoluteUrl, faqSchema, shareImageMeta } from "@/lib/seo";
-import { solutions, type Solution } from "@/lib/solutions";
-import { SolutionDialog } from "@/components/site/solution-dialog";
+import { solutions } from "@/lib/solutions";
 
 import heroImg from "@/assets/hero-bartender.jpg";
 import workDiageo from "@/assets/work-diageo.jpg";
@@ -102,13 +100,6 @@ function Home() {
   const heroText = useHeroText<HTMLDivElement>();
   const heroMedia = useHeroMedia<HTMLDivElement>();
   const heroOverlay = useHeroOverlay<HTMLDivElement>();
-
-  // Comparação das duas formas de abrir uma solução: /?modo=popup abre um pop-up; padrão leva à página.
-  const [popupMode, setPopupMode] = useState(false);
-  const [active, setActive] = useState<Solution | null>(null);
-  useEffect(() => {
-    setPopupMode(new URLSearchParams(window.location.search).get("modo") === "popup");
-  }, []);
 
   return (
     <>
@@ -258,15 +249,7 @@ function Home() {
                   className="basis-[92%] pl-4 sm:basis-[62%] md:basis-[48%] md:pl-6 lg:basis-[40%] xl:basis-[36%]"
                 >
                   <Reveal delay={140 + index * 70}>
-                    <Link
-                      to={service.to}
-                      className="group block"
-                      onClick={(event) => {
-                        if (!popupMode || event.metaKey || event.ctrlKey || event.shiftKey) return;
-                        event.preventDefault();
-                        setActive(service);
-                      }}
-                    >
+                    <Link to={service.to} className="group block">
                       <MaskReveal delay={180 + index * 70}>
                         <div className="overflow-hidden bg-ink">
                           <img
@@ -471,7 +454,6 @@ function Home() {
 
       <Faq />
       <ProposalSection contextLabel="home" />
-      <SolutionDialog solution={active} onOpenChange={(open) => !open && setActive(null)} />
     </>
   );
 }
