@@ -77,7 +77,7 @@ const services = [
     title: "Ativações de Marca",
     text: "Experiências de produto, cocktails autorais e ações de PDV.",
     image: svcAtivacoes,
-    focus: "50% 45%",
+    focus: "50% 50%",
     to: "/ativacoes-de-marca",
   },
   {
@@ -98,7 +98,7 @@ const services = [
     title: "Bar & Hospitality",
     text: "Carta, equipe, insumos, montagem e serviço sob medida.",
     image: svcHospitality,
-    focus: "50% 62%",
+    focus: "50% 45%",
     to: "/bar-para-eventos-sao-paulo",
   },
   {
