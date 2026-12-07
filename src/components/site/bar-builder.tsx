@@ -590,7 +590,11 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
               </div>
               <div className="col-span-2 border-t border-ink-border p-4 sm:col-span-1 sm:border-t-0 md:p-5">
                 <p className="eyebrow text-ink-muted">Destilados</p>
-                <p className="mt-2 text-sm">{alcoholProvider === "client" ? "Cliente / marca" : "Sampatonica"}</p>
+                <p className="mt-2 text-sm">{scope === "full" || scope === "recommend"
+                    ? alcoholProvider === "client"
+                      ? "Cliente / marca"
+                      : "Sampatonica"
+                    : "Fora do escopo"}</p>
               </div>
             </div>
 
