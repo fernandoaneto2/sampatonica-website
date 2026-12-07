@@ -25,6 +25,7 @@ export const Route = createFileRoute("/ativacoes-de-marca")({
 });
 
 const content: LandingContent = {
+  solution: "ativacoes",
   eyebrow: "Ativações de marca",
   h1: "O produto na mão do consumidor, do jeito certo.",
   intro:

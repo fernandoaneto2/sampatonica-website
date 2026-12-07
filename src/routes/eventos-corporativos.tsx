@@ -25,6 +25,7 @@ export const Route = createFileRoute("/eventos-corporativos")({
 });
 
 const content: LandingContent = {
+  solution: "corporativo",
   eyebrow: "Eventos corporativos",
   h1: "Bar corporativo que funciona no horário de pico.",
   intro:

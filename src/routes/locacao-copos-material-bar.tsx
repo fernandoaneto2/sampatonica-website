@@ -25,6 +25,7 @@ export const Route = createFileRoute("/locacao-copos-material-bar")({
 });
 
 const content: LandingContent = {
+  solution: "locacao",
   eyebrow: "Locação de copos & material de bar",
   h1: "Copos, taças e material de bar para o seu evento.",
   intro:

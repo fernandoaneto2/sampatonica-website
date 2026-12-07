@@ -25,6 +25,7 @@ export const Route = createFileRoute("/bar-para-eventos-sao-paulo")({
 });
 
 const content: LandingContent = {
+  solution: "hospitality",
   eyebrow: "Bar sob medida · São Paulo",
   h1: "Um bar montado para o seu público, o seu espaço e a sua marca.",
   intro:

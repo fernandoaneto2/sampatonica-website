@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { ProposalSection } from "@/components/site/proposal-section";
@@ -20,14 +21,10 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { absoluteUrl, faqSchema, shareImageMeta } from "@/lib/seo";
+import { solutions, type Solution } from "@/lib/solutions";
+import { SolutionDialog } from "@/components/site/solution-dialog";
 
 import heroImg from "@/assets/hero-bartender.jpg";
-import svcCorporativo from "@/assets/svc-corporativo.jpg";
-import svcAtivacoes from "@/assets/svc-ativacoes.jpg";
-import svcMasterclass from "@/assets/svc-masterclass.jpg";
-import svcCasamentos from "@/assets/svc-casamentos.jpg";
-import svcHospitality from "@/assets/svc-hospitality.jpg";
-import svcLocacao from "@/assets/svc-locacao.jpg";
 import workDiageo from "@/assets/work-diageo.jpg";
 import workActivation from "@/assets/work-activation.jpg";
 import workWedding from "@/assets/work-wedding.jpg";
@@ -65,50 +62,6 @@ const clients = [
   "Empório Santa Maria",
 ];
 
-const services = [
-  {
-    title: "Eventos Corporativos",
-    text: "Happy hours, confraternizações e encontros de relacionamento.",
-    image: svcCorporativo,
-    focus: "50% 42%",
-    to: "/eventos-corporativos",
-  },
-  {
-    title: "Ativações de Marca",
-    text: "Experiências de produto, cocktails autorais e ações de PDV.",
-    image: svcAtivacoes,
-    focus: "50% 50%",
-    to: "/ativacoes-de-marca",
-  },
-  {
-    title: "Masterclasses & Experiências",
-    text: "Treinamentos, tastings e workshops conduzidos.",
-    image: svcMasterclass,
-    focus: "50% 40%",
-    to: "/masterclasses",
-  },
-  {
-    title: "Casamentos",
-    text: "Bar completo para casamentos e celebrações privadas.",
-    image: svcCasamentos,
-    focus: "50% 78%",
-    to: "/casamentos",
-  },
-  {
-    title: "Bar & Hospitality",
-    text: "Carta, equipe, insumos, montagem e serviço sob medida.",
-    image: svcHospitality,
-    focus: "50% 45%",
-    to: "/bar-para-eventos-sao-paulo",
-  },
-  {
-    title: "Locação de Copos & Material de Bar",
-    text: "Taças, copos, utensílios e equipamentos para eventos.",
-    image: svcLocacao,
-    focus: "50% 40%",
-    to: "/locacao-copos-material-bar",
-  },
-] as const;
 
 const work = [
   {
@@ -149,6 +102,13 @@ function Home() {
   const heroText = useHeroText<HTMLDivElement>();
   const heroMedia = useHeroMedia<HTMLDivElement>();
   const heroOverlay = useHeroOverlay<HTMLDivElement>();
+
+  // Comparação das duas formas de abrir uma solução: /?modo=popup abre um pop-up; padrão leva à página.
+  const [popupMode, setPopupMode] = useState(false);
+  const [active, setActive] = useState<Solution | null>(null);
+  useEffect(() => {
+    setPopupMode(new URLSearchParams(window.location.search).get("modo") === "popup");
+  }, []);
 
   return (
     <>
@@ -292,13 +252,21 @@ function Home() {
             className="mt-10 md:mt-14"
           >
             <CarouselContent className="-ml-4 md:-ml-6">
-              {services.map((service, index) => (
+              {solutions.map((service, index) => (
                 <CarouselItem
                   key={service.title}
                   className="basis-[92%] pl-4 sm:basis-[62%] md:basis-[48%] md:pl-6 lg:basis-[40%] xl:basis-[36%]"
                 >
                   <Reveal delay={140 + index * 70}>
-                    <Link to={service.to} className="group block">
+                    <Link
+                      to={service.to}
+                      className="group block"
+                      onClick={(event) => {
+                        if (!popupMode || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                        event.preventDefault();
+                        setActive(service);
+                      }}
+                    >
                       <MaskReveal delay={180 + index * 70}>
                         <div className="overflow-hidden bg-ink">
                           <img
@@ -503,6 +471,7 @@ function Home() {
 
       <Faq />
       <ProposalSection contextLabel="home" />
+      <SolutionDialog solution={active} onOpenChange={(open) => !open && setActive(null)} />
     </>
   );
 }

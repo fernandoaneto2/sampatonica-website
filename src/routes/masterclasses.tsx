@@ -25,6 +25,7 @@ export const Route = createFileRoute("/masterclasses")({
 });
 
 const content: LandingContent = {
+  solution: "masterclass",
   eyebrow: "Masterclasses & treinamentos",
   h1: "Conteúdo que se sustenta na taça e na explicação.",
   intro:
