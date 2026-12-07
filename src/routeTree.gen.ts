@@ -12,15 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AtivacoesDeMarcaRouteImport } from './routes/ativacoes-de-marca'
 import { Route as BarParaEventosSaoPauloRouteImport } from './routes/bar-para-eventos-sao-paulo'
-import { Route as BarParaFestasSaoPauloRouteImport } from './routes/bar-para-festas-sao-paulo'
 import { Route as CasamentosRouteImport } from './routes/casamentos'
 import { Route as CrieSeuBarRouteImport } from './routes/crie-seu-bar'
-import { Route as DrinksParaEventosRouteImport } from './routes/drinks-para-eventos'
 import { Route as EventosCorporativosRouteImport } from './routes/eventos-corporativos'
-import { Route as GinTonicaParaEventosRouteImport } from './routes/gin-tonica-para-eventos'
 import { Route as LocacaoCoposMaterialBarRouteImport } from './routes/locacao-copos-material-bar'
 import { Route as MasterclassesRouteImport } from './routes/masterclasses'
-import { Route as OpenBarSaoPauloRouteImport } from './routes/open-bar-sao-paulo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,11 +33,6 @@ const BarParaEventosSaoPauloRoute = BarParaEventosSaoPauloRouteImport.update({
   path: '/bar-para-eventos-sao-paulo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BarParaFestasSaoPauloRoute = BarParaFestasSaoPauloRouteImport.update({
-  id: '/bar-para-festas-sao-paulo',
-  path: '/bar-para-festas-sao-paulo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CasamentosRoute = CasamentosRouteImport.update({
   id: '/casamentos',
   path: '/casamentos',
@@ -52,19 +43,9 @@ const CrieSeuBarRoute = CrieSeuBarRouteImport.update({
   path: '/crie-seu-bar',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DrinksParaEventosRoute = DrinksParaEventosRouteImport.update({
-  id: '/drinks-para-eventos',
-  path: '/drinks-para-eventos',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EventosCorporativosRoute = EventosCorporativosRouteImport.update({
   id: '/eventos-corporativos',
   path: '/eventos-corporativos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GinTonicaParaEventosRoute = GinTonicaParaEventosRouteImport.update({
-  id: '/gin-tonica-para-eventos',
-  path: '/gin-tonica-para-eventos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocacaoCoposMaterialBarRoute = LocacaoCoposMaterialBarRouteImport.update({
@@ -77,54 +58,37 @@ const MasterclassesRoute = MasterclassesRouteImport.update({
   path: '/masterclasses',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OpenBarSaoPauloRoute = OpenBarSaoPauloRouteImport.update({
-  id: '/open-bar-sao-paulo',
-  path: '/open-bar-sao-paulo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ativacoes-de-marca': typeof AtivacoesDeMarcaRoute
   '/bar-para-eventos-sao-paulo': typeof BarParaEventosSaoPauloRoute
-  '/bar-para-festas-sao-paulo': typeof BarParaFestasSaoPauloRoute
   '/casamentos': typeof CasamentosRoute
   '/crie-seu-bar': typeof CrieSeuBarRoute
-  '/drinks-para-eventos': typeof DrinksParaEventosRoute
   '/eventos-corporativos': typeof EventosCorporativosRoute
-  '/gin-tonica-para-eventos': typeof GinTonicaParaEventosRoute
   '/locacao-copos-material-bar': typeof LocacaoCoposMaterialBarRoute
   '/masterclasses': typeof MasterclassesRoute
-  '/open-bar-sao-paulo': typeof OpenBarSaoPauloRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ativacoes-de-marca': typeof AtivacoesDeMarcaRoute
   '/bar-para-eventos-sao-paulo': typeof BarParaEventosSaoPauloRoute
-  '/bar-para-festas-sao-paulo': typeof BarParaFestasSaoPauloRoute
   '/casamentos': typeof CasamentosRoute
   '/crie-seu-bar': typeof CrieSeuBarRoute
-  '/drinks-para-eventos': typeof DrinksParaEventosRoute
   '/eventos-corporativos': typeof EventosCorporativosRoute
-  '/gin-tonica-para-eventos': typeof GinTonicaParaEventosRoute
   '/locacao-copos-material-bar': typeof LocacaoCoposMaterialBarRoute
   '/masterclasses': typeof MasterclassesRoute
-  '/open-bar-sao-paulo': typeof OpenBarSaoPauloRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ativacoes-de-marca': typeof AtivacoesDeMarcaRoute
   '/bar-para-eventos-sao-paulo': typeof BarParaEventosSaoPauloRoute
-  '/bar-para-festas-sao-paulo': typeof BarParaFestasSaoPauloRoute
   '/casamentos': typeof CasamentosRoute
   '/crie-seu-bar': typeof CrieSeuBarRoute
-  '/drinks-para-eventos': typeof DrinksParaEventosRoute
   '/eventos-corporativos': typeof EventosCorporativosRoute
-  '/gin-tonica-para-eventos': typeof GinTonicaParaEventosRoute
   '/locacao-copos-material-bar': typeof LocacaoCoposMaterialBarRoute
   '/masterclasses': typeof MasterclassesRoute
-  '/open-bar-sao-paulo': typeof OpenBarSaoPauloRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,58 +96,42 @@ export interface FileRouteTypes {
     | '/'
     | '/ativacoes-de-marca'
     | '/bar-para-eventos-sao-paulo'
-    | '/bar-para-festas-sao-paulo'
     | '/casamentos'
     | '/crie-seu-bar'
-    | '/drinks-para-eventos'
     | '/eventos-corporativos'
-    | '/gin-tonica-para-eventos'
     | '/locacao-copos-material-bar'
     | '/masterclasses'
-    | '/open-bar-sao-paulo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ativacoes-de-marca'
     | '/bar-para-eventos-sao-paulo'
-    | '/bar-para-festas-sao-paulo'
     | '/casamentos'
     | '/crie-seu-bar'
-    | '/drinks-para-eventos'
     | '/eventos-corporativos'
-    | '/gin-tonica-para-eventos'
     | '/locacao-copos-material-bar'
     | '/masterclasses'
-    | '/open-bar-sao-paulo'
   id:
     | '__root__'
     | '/'
     | '/ativacoes-de-marca'
     | '/bar-para-eventos-sao-paulo'
-    | '/bar-para-festas-sao-paulo'
     | '/casamentos'
     | '/crie-seu-bar'
-    | '/drinks-para-eventos'
     | '/eventos-corporativos'
-    | '/gin-tonica-para-eventos'
     | '/locacao-copos-material-bar'
     | '/masterclasses'
-    | '/open-bar-sao-paulo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AtivacoesDeMarcaRoute: typeof AtivacoesDeMarcaRoute
   BarParaEventosSaoPauloRoute: typeof BarParaEventosSaoPauloRoute
-  BarParaFestasSaoPauloRoute: typeof BarParaFestasSaoPauloRoute
   CasamentosRoute: typeof CasamentosRoute
   CrieSeuBarRoute: typeof CrieSeuBarRoute
-  DrinksParaEventosRoute: typeof DrinksParaEventosRoute
   EventosCorporativosRoute: typeof EventosCorporativosRoute
-  GinTonicaParaEventosRoute: typeof GinTonicaParaEventosRoute
   LocacaoCoposMaterialBarRoute: typeof LocacaoCoposMaterialBarRoute
   MasterclassesRoute: typeof MasterclassesRoute
-  OpenBarSaoPauloRoute: typeof OpenBarSaoPauloRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -209,13 +157,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BarParaEventosSaoPauloRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/bar-para-festas-sao-paulo': {
-      id: '/bar-para-festas-sao-paulo'
-      path: '/bar-para-festas-sao-paulo'
-      fullPath: '/bar-para-festas-sao-paulo'
-      preLoaderRoute: typeof BarParaFestasSaoPauloRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/casamentos': {
       id: '/casamentos'
       path: '/casamentos'
@@ -230,25 +171,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrieSeuBarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/drinks-para-eventos': {
-      id: '/drinks-para-eventos'
-      path: '/drinks-para-eventos'
-      fullPath: '/drinks-para-eventos'
-      preLoaderRoute: typeof DrinksParaEventosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/eventos-corporativos': {
       id: '/eventos-corporativos'
       path: '/eventos-corporativos'
       fullPath: '/eventos-corporativos'
       preLoaderRoute: typeof EventosCorporativosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gin-tonica-para-eventos': {
-      id: '/gin-tonica-para-eventos'
-      path: '/gin-tonica-para-eventos'
-      fullPath: '/gin-tonica-para-eventos'
-      preLoaderRoute: typeof GinTonicaParaEventosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/locacao-copos-material-bar': {
@@ -265,13 +192,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MasterclassesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/open-bar-sao-paulo': {
-      id: '/open-bar-sao-paulo'
-      path: '/open-bar-sao-paulo'
-      fullPath: '/open-bar-sao-paulo'
-      preLoaderRoute: typeof OpenBarSaoPauloRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -279,15 +199,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtivacoesDeMarcaRoute: AtivacoesDeMarcaRoute,
   BarParaEventosSaoPauloRoute: BarParaEventosSaoPauloRoute,
-  BarParaFestasSaoPauloRoute: BarParaFestasSaoPauloRoute,
   CasamentosRoute: CasamentosRoute,
   CrieSeuBarRoute: CrieSeuBarRoute,
-  DrinksParaEventosRoute: DrinksParaEventosRoute,
   EventosCorporativosRoute: EventosCorporativosRoute,
-  GinTonicaParaEventosRoute: GinTonicaParaEventosRoute,
   LocacaoCoposMaterialBarRoute: LocacaoCoposMaterialBarRoute,
   MasterclassesRoute: MasterclassesRoute,
-  OpenBarSaoPauloRoute: OpenBarSaoPauloRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

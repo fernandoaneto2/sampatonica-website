@@ -33,9 +33,9 @@ import workActivation from "@/assets/work-activation.jpg";
 import workWedding from "@/assets/work-wedding.jpg";
 import diageoBand from "@/assets/diageo-approved.png";
 
-const TITLE = "Sampatonica | Drinks, Bar e Coquetelaria para Eventos em São Paulo";
+const TITLE = "Sampatonica | Bar, Coquetelaria e Hospitality para Eventos em São Paulo";
 const DESCRIPTION =
-  "Drinks, bar e coquetelaria para eventos em São Paulo: eventos corporativos, ativações de marca, masterclasses, casamentos, festas e locação de copos e material.";
+  "Eventos corporativos, ativações de marca, masterclasses, casamentos, bar completo e locação de copos e material para eventos em São Paulo.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
