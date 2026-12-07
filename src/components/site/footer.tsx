@@ -8,6 +8,10 @@ const services = [
   { label: "Casamentos & celebrações", to: "/casamentos" },
   { label: "Locação de copos e material", to: "/locacao-copos-material-bar" },
   { label: "Bar para eventos em SP", to: "/bar-para-eventos-sao-paulo" },
+  { label: "Drinks para eventos", to: "/drinks-para-eventos" },
+  { label: "Bar para festas em SP", to: "/bar-para-festas-sao-paulo" },
+  { label: "Open bar em SP", to: "/open-bar-sao-paulo" },
+  { label: "Gin tônica para eventos", to: "/gin-tonica-para-eventos" },
 ] as const;
 
 
