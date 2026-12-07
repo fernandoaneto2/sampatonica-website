@@ -4,6 +4,8 @@ import { ProposalSection } from "./proposal-section";
 import { SectionHeading } from "./section-heading";
 import type { ProjectType } from "./proposal-form";
 import { Reveal } from "./reveal";
+import { Link } from "@tanstack/react-router";
+import { howItWorks, solutionBySlug, solutions, type SolutionSlug } from "@/lib/solutions";
 
 export type LandingContent = {
   eyebrow: string;
@@ -17,9 +19,12 @@ export type LandingContent = {
   closingText: string;
   defaultTipo?: ProjectType;
   ctaLabel?: string;
+  /** Quando informado, usa a foto da solução e mostra "como funciona" e outras soluções. */
+  solution?: SolutionSlug;
 };
 
 export function LandingPage({ content }: { content: LandingContent }) {
+  const current = content.solution ? solutionBySlug(content.solution) : null;
   return (
     <>
       <section className="bg-ink pt-36 pb-20 text-ink-foreground md:pt-52 md:pb-32">
@@ -42,7 +47,23 @@ export function LandingPage({ content }: { content: LandingContent }) {
               </CtaGhost>
             </div>
           </div>
-           <ArchivePanel className="aspect-4/5 w-full opacity-80" />
+          {current ? (
+            <figure className="relative order-first aspect-4/5 w-full overflow-hidden lg:order-none">
+              <img
+                src={current.image}
+                alt={current.title}
+                width={900}
+                height={1125}
+                className="h-full w-full object-cover"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"
+              />
+            </figure>
+          ) : (
+            <ArchivePanel className="aspect-4/5 w-full opacity-80" />
+          )}
         </div>
       </section>
 
@@ -74,6 +95,28 @@ export function LandingPage({ content }: { content: LandingContent }) {
         </div>
       </section>
 
+      {current && (
+        <section className="section bg-ink text-ink-foreground">
+          <div className="container-editorial">
+            <p className="eyebrow text-amber">Como funciona</p>
+            <h2 className="mt-5 max-w-2xl text-3xl leading-[1.08] md:text-5xl">
+              Do primeiro contato ao último brinde.
+            </h2>
+            <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {howItWorks.map((step) => (
+                <Reveal key={step.n}>
+                  <li className="border-t border-ink-border pt-6">
+                    <span className="text-[0.7rem] tracking-[0.2em] text-amber">{step.n}</span>
+                    <h3 className="mt-4 text-xl">{step.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-ink-muted">{step.text}</p>
+                  </li>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
       <section className="section bg-paper-deep">
         <div className="container-editorial">
           <SectionHeading title={content.closingTitle} className="max-w-3xl">
@@ -86,6 +129,38 @@ export function LandingPage({ content }: { content: LandingContent }) {
           </div>
         </div>
       </section>
+
+      {current && (
+        <section className="section bg-background">
+          <div className="container-editorial">
+            <p className="eyebrow text-muted-foreground">Outras soluções</p>
+            <h2 className="mt-4 max-w-xl text-3xl leading-[1.08] md:text-4xl">
+              Conheça o que mais fazemos.
+            </h2>
+            <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-5">
+              {solutions
+                .filter((item) => item.slug !== current.slug)
+                .map((item) => (
+                  <li key={item.slug}>
+                    <Link to={item.to} className="group block">
+                      <div className="overflow-hidden bg-ink">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          loading="lazy"
+                          width={900}
+                          height={1125}
+                          className="aspect-4/5 w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
+                        />
+                      </div>
+                      <p className="mt-3 text-base leading-snug md:text-lg">{item.title}</p>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <ProposalSection
         contextLabel={content.eyebrow}

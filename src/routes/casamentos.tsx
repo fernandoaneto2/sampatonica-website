@@ -25,6 +25,7 @@ export const Route = createFileRoute("/casamentos")({
 });
 
 const content: LandingContent = {
+  solution: "casamentos",
   eyebrow: "Casamentos & celebrações",
   h1: "O bar do seu casamento tratado como operação, não como detalhe.",
   intro:
