@@ -28,26 +28,6 @@ export const faqs = [
     a: "O escopo é definido no projeto e pode incluir carta, equipe, mise en place, insumos, gelo, utensílios, cristaleria, logística e operação no local. Como cada evento tem estrutura diferente, o que entra e o que não entra é sempre descrito de forma explícita na proposta.",
   },
   {
-    q: "Vocês fazem drinks para eventos em São Paulo?",
-    a: "Sim. Nossa base é São Paulo e criamos drinks para eventos corporativos, ativações de marca, casamentos, festas e celebrações privadas. A carta combina clássicos e drinks autorais, e inclui opções sem álcool.",
-  },
-  {
-    q: "Vocês montam open bar e fornecem bartenders?",
-    a: "Montamos o bar completo, com carta, bartenders, apoio e insumos. O formato de serviço, a duração e quem fornece os destilados são definidos junto com você, e a proposta descreve o que está incluído.",
-  },
-  {
-    q: "Dá para ter gin tônica e outros clássicos na carta?",
-    a: "A carta é desenhada para cada evento e pode incluir clássicos, como gin tônica, além de drinks autorais. Conte no briefing o que você imagina e indicamos o que funciona melhor para o público e o volume.",
-  },
-  {
-    q: "Quantos bartenders preciso para o meu evento?",
-    a: "Depende do número de convidados, da duração, do tamanho da carta e do formato do bar. Dimensionamos equipe e menu juntos para o serviço não formar fila.",
-  },
-  {
-    q: "Quanto custa um bar para evento?",
-    a: "O investimento varia com o número de convidados, a duração, o escopo e quem fornece as bebidas. Para uma primeira ideia, use o Crie seu Bar, que dá uma estimativa inicial. A proposta final descreve cada item.",
-  },
-  {
     q: "Como peço um orçamento?",
     a: "Preencha o formulário de proposta com data, local, público estimado e formato. Com esse contexto, a primeira resposta já vem com direção de operação e caminho de carta.",
   },
