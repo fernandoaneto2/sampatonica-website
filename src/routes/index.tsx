@@ -121,11 +121,10 @@ function Home() {
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link
-                  to="/"
-                  hash="proposta"
+                  to="/crie-seu-bar"
                   className="inline-flex min-h-12 items-center gap-2 bg-amber px-6 text-[0.72rem] font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-amber/80"
                 >
-                  Solicitar uma proposta <ArrowRight className="h-3.5 w-3.5" />
+                  Crie seu bar <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
                   to="/"

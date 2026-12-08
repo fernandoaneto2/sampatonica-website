@@ -46,16 +46,33 @@ const alcoholProviderOptions: Option<AlcoholProvider>[] = [
   { value: "recommend", title: "Ainda não sei", description: "Estimamos com fornecimento pela Sampatonica e confirmamos depois." },
 ];
 
-const scopeOptions: Option<Scope>[] = [
-  { value: "full", title: "Operação completa", description: "Menu, equipe, insumos, gelo, copos, material e logística." },
-  { value: "bar-team", title: "Bar + equipe", description: "Estrutura de serviço, bartenders e operação." },
-  { value: "team-only", title: "Equipe + serviço", description: "Profissionais e coordenação no evento." },
-  { value: "rental", title: "Locação de copos e material", description: "Cristaleria, utensílios e equipamentos." },
-  { value: "recommend", title: "Quero orientação", description: "A Sampatonica recomenda o escopo ideal." },
-];
+/**
+ * Coerência do fluxo: cada tipo de evento só oferece as opções que fazem sentido para ele.
+ * (Ativação de marca tem fluxo próprio e não usa a lista de experiências.)
+ */
+const eventProfiles: Record<
+  EventType,
+  { pax: number[]; durations: number[]; experiences: Experience[] }
+> = {
+  corporate: { pax: [30, 50, 80, 100, 150, 200, 300], durations: [2, 3, 4, 5, 6], experiences: ["fast", "full", "authorial", "recommend"] },
+  brand: { pax: [50, 100, 150, 200, 300, 500], durations: [2, 3, 4, 5, 6], experiences: ["full"] },
+  wedding: { pax: [50, 80, 100, 150, 200, 300], durations: [4, 5, 6, 8], experiences: ["full", "authorial", "recommend"] },
+  private: { pax: [10, 20, 30, 50, 80, 100], durations: [3, 4, 5, 6], experiences: ["full", "authorial", "fast", "recommend"] },
+  masterclass: { pax: [10, 15, 20, 30, 40, 50], durations: [2, 3, 4], experiences: ["authorial", "full", "recommend"] },
+};
 
-const paxQuick = [30, 50, 80, 100, 150, 200, 300];
-const durationQuick = [2, 3, 4, 5, 6];
+function providerOptionsFor(eventType: EventType | null): Option<AlcoholProvider>[] {
+  const hosted = eventType === "wedding" || eventType === "private";
+  return alcoholProviderOptions.map((option) =>
+    option.value !== "client"
+      ? option
+      : hosted
+        ? { ...option, title: "Eu forneço", description: "Você (anfitrião) fornece os destilados principais." }
+        : eventType === "brand"
+          ? { ...option, title: "Marca", description: "A marca fornece os destilados principais." }
+          : option,
+  );
+}
 
 const activationObjectiveOptions: Option<string>[] = [
   { value: "launch", title: "Lançamento de produto", description: "Apresentar um novo produto ou uma nova linha ao público." },
@@ -88,6 +105,10 @@ function activationConceptFor(format: string | null) {
       return "Experiência de marca desenhada para conectar produto, serviço e público.";
   }
 }
+
+/** Dissolve as quatro bordas da imagem no fundo do site, para não parecer uma imagem solta. */
+const SHAKER_MASK =
+  "linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 12%, #000 90%, transparent 100%)";
 
 function money(value: number) {
   return new Intl.NumberFormat("pt-BR", {
@@ -169,7 +190,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
   const [experience, setExperience] = useState<Experience | null>(null);
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [alcoholProvider, setAlcoholProvider] = useState<AlcoholProvider | null>(null);
-  const [scope, setScope] = useState<Scope | null>(null);
+  const [scope, setScope] = useState<Scope | null>("full");
   const [activationObjective, setActivationObjective] = useState<string | null>(null);
   const [activationProductRole, setActivationProductRole] = useState<string | null>(null);
   const [activationServiceFormat, setActivationServiceFormat] = useState<string | null>(null);
@@ -191,7 +212,9 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
 
   const effectivePax = customPax.trim() !== "" ? Number(customPax) : pax;
   const isBrandActivation = eventType === "brand";
-  const questionCount = isBrandActivation ? 6 : 7;
+  const questionCount = 6;
+  const profile = eventType ? eventProfiles[eventType] : null;
+  const availableExperiences = experienceOptions.filter((option) => !profile || profile.experiences.includes(option.value));
   const activationReady = !isBrandActivation || (activationObjective !== null && activationProductRole !== null);
   const activationObjectiveLabel =
     activationObjectiveOptions.find((option) => option.value === activationObjective)?.title ?? "";
@@ -220,6 +243,16 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
     });
   };
 
+  // Ao trocar o tipo de evento, descarta respostas que deixam de fazer sentido.
+  const selectEvent = (next: EventType) => {
+    setEventType(next);
+    const nextProfile = eventProfiles[next];
+    if (pax !== null && !nextProfile.pax.includes(pax)) setPax(null);
+    if (durationHours !== null && !nextProfile.durations.includes(durationHours)) setDurationHours(null);
+    if (experience !== null && !nextProfile.experiences.includes(experience)) setExperience(null);
+    setAlcoholProvider(null);
+  };
+
   const reset = () => {
     setStarted(autoStart ? true : false);
     setStep(0);
@@ -230,7 +263,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
     setExperience(null);
     setDrinks([]);
     setAlcoholProvider(null);
-    setScope(null);
+    setScope("full");
     setActivationObjective(null);
     setActivationProductRole(null);
     setActivationServiceFormat(null);
@@ -398,7 +431,6 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
     if (step === 3) return experience !== null;
     if (step === 4) return drinks.length > 0;
     if (step === 5) return alcoholProvider !== null;
-    if (step === 6) return scope !== null;
     return false;
   })();
 
@@ -590,11 +622,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
               </div>
               <div className="col-span-2 border-t border-ink-border p-4 sm:col-span-1 sm:border-t-0 md:p-5">
                 <p className="eyebrow text-ink-muted">Destilados</p>
-                <p className="mt-2 text-sm">{scope === "full" || scope === "recommend"
-                    ? alcoholProvider === "client"
-                      ? "Cliente / marca"
-                      : "Sampatonica"
-                    : "Fora do escopo"}</p>
+                <p className="mt-2 text-sm">{alcoholProvider === "client" ? "Cliente / marca" : "Sampatonica"}</p>
               </div>
             </div>
 
@@ -693,7 +721,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                         active={eventType === option.value}
                         title={option.title}
                         description={option.description}
-                        onClick={() => setEventType(option.value)}
+                        onClick={() => selectEvent(option.value)}
                       />
                     ))}
                   </div>
@@ -711,7 +739,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                     Isso ajuda a dimensionar equipe, velocidade de serviço e estrutura.
                   </p>
                   <div className="mt-9 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {paxQuick.map((value) => (
+                    {(profile?.pax ?? []).map((value) => (
                       <button
                         key={value}
                         type="button"
@@ -727,7 +755,6 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                         ].join(" ")}
                       >
                         {value}
-                        {value === 300 ? "+" : ""}
                       </button>
                     ))}
                   </div>
@@ -758,7 +785,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                       : "Por quanto tempo o bar estará aberto?"}
                   </h2>
                   <div className="mt-9 grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {durationQuick.map((hours) => (
+                    {(profile?.durations ?? []).map((hours) => (
                       <button
                         key={hours}
                         type="button"
@@ -781,7 +808,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Que experiência você quer oferecer?</h2>
                   <div className="mt-9 grid gap-2 sm:grid-cols-2">
-                    {experienceOptions.map((option) => (
+                    {availableExperiences.map((option) => (
                       <ChoiceButton
                         key={option.value}
                         active={experience === option.value}
@@ -818,32 +845,13 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                     Essa informação muda bastante o investimento.
                   </p>
                   <div className="mt-9 grid gap-2 sm:grid-cols-2">
-                    {alcoholProviderOptions.map((option) => (
+                    {providerOptionsFor(eventType).map((option) => (
                       <ChoiceButton
                         key={option.value}
                         active={alcoholProvider === option.value}
                         title={option.title}
                         description={option.description}
                         onClick={() => setAlcoholProvider(option.value)}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {!isBrandActivation && step === 6 && (
-                <>
-                  <h2 className="text-3xl leading-tight md:text-5xl">
-                    Até onde você quer que a Sampatonica cuide da operação?
-                  </h2>
-                  <div className="mt-9 grid gap-2 sm:grid-cols-2">
-                    {scopeOptions.map((option) => (
-                      <ChoiceButton
-                        key={option.value}
-                        active={scope === option.value}
-                        title={option.title}
-                        description={option.description}
-                        onClick={() => setScope(option.value)}
                       />
                     ))}
                   </div>
@@ -946,6 +954,11 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                     draggable={false}
                     className="pointer-events-none mx-auto block h-auto w-auto max-h-[56svh] max-w-[calc(100vw-2rem)] select-none object-contain md:max-h-[70vh] md:max-w-full"
                     style={{
+                      maskImage: SHAKER_MASK,
+                      WebkitMaskImage: SHAKER_MASK,
+                      mixBlendMode: "lighten",
+                      maskComposite: "intersect",
+                      WebkitMaskComposite: "source-in",
                       transform: `translate3d(${dragX}px, 0, 0) rotate(${(shakePulse % 2 === 0 ? -1 : 1) * Math.min(shakePulse, 5) * 1.5}deg)`,
                       transition: dragging.current ? "none" : "transform 180ms cubic-bezier(.16,1,.3,1)",
                     }}
