@@ -200,6 +200,41 @@ function operationFloorBRL(
   return Math.round(Math.max(minimumBRL, floor));
 }
 
+const BAR_STRUCTURE_BRL = 700;
+
+/** Equipe: diária base de 6h + horas extras proporcionais. */
+function teamCostBRL(
+  hours: number,
+  staffing: { bartenders: number; backBar: number; producer: boolean },
+) {
+  const extra = Math.max(0, hours - 6);
+  const bartender = 450 + extra * 85;
+  const barback = 270 + extra * 51;
+  const supervisor = 600 + extra * 114;
+  return (
+    staffing.bartenders * bartender +
+    staffing.backBar * barback +
+    (staffing.producer ? supervisor : 0)
+  );
+}
+
+/** Material de bar (utensílios, copos, apoio): interpolação por porte do evento. */
+function materialBRL(pax: number) {
+  if (pax <= 30) return Math.max(200, (pax / 30) * 300);
+  if (pax <= 120) return 300 + ((pax - 30) / 90) * 200;
+  if (pax <= 800) return 500 + ((pax - 120) / 680) * 1000;
+  return (pax / 800) * 1500;
+}
+
+function scopeNote(scope: BarEstimateInput["scope"]) {
+  const common =
+    "Estimativa inicial para planejamento. Bebidas e insumos não estão incluídos; deslocamento, alimentação da equipe e necessidades específicas podem alterar o valor final.";
+  if (scope === "team-only") return `${common} Considera apenas a equipe (bartenders, barback e supervisão).`;
+  if (scope === "bar-team")
+    return `${common} Considera equipe, estrutura de bar e material de bar.`;
+  return `${common} Considera locação de material de bar; quantidades e logística são confirmadas na proposta.`;
+}
+
 export function calculateEstimate(input: BarEstimateInput): BarEstimate {
   const cocktailCount = menuSize(input.eventType, input.experience);
   const signature = isSignature(input.eventType, input.experience);
@@ -232,11 +267,32 @@ export function calculateEstimate(input: BarEstimateInput): BarEstimate {
   if (lowBRL < floorBRL) lowBRL = floorBRL;
   if (highBRL < lowBRL * 1.1) highBRL = lowBRL * 1.1;
 
-  const autoPrice = input.scope === "full" || input.scope === "recommend";
-  const estimatedLow = autoPrice ? roundTo50(lowBRL) : null;
-  const estimatedHigh = autoPrice ? roundTo50(highBRL) : null;
-  const pricePerGuestLow = estimatedLow !== null ? Math.round(estimatedLow / input.pax) : null;
-  const pricePerGuestHigh = estimatedHigh !== null ? Math.round(estimatedHigh / input.pax) : null;
+  const fullService = input.scope === "full" || input.scope === "recommend";
+  let estimatedLow: number;
+  let estimatedHigh: number;
+  if (fullService) {
+    estimatedLow = roundTo50(lowBRL);
+    estimatedHigh = roundTo50(highBRL);
+  } else {
+    const team = teamCostBRL(input.durationHours, { bartenders, backBar, producer });
+    const material = materialBRL(input.pax);
+    let base: number;
+    let spread: number;
+    if (input.scope === "team-only") {
+      base = team;
+      spread = 1.1;
+    } else if (input.scope === "bar-team") {
+      base = team + BAR_STRUCTURE_BRL + material;
+      spread = 1.1;
+    } else {
+      base = material;
+      spread = 1.25;
+    }
+    estimatedLow = roundTo50(base);
+    estimatedHigh = Math.max(estimatedLow + 50, roundTo50(base * spread));
+  }
+  const pricePerGuestLow = Math.round(estimatedLow / input.pax);
+  const pricePerGuestHigh = Math.round(estimatedHigh / input.pax);
 
   const alcoholProviderLabel =
     input.alcoholProvider === "client"
@@ -254,16 +310,16 @@ export function calculateEstimate(input: BarEstimateInput): BarEstimate {
     bartenders,
     backBar,
     producer,
-    priceMode: autoPrice ? "estimate" : "manual",
+    priceMode: "estimate",
     estimatedLow,
     estimatedHigh,
     pricePerGuestLow,
     pricePerGuestHigh,
     pricingLabel: signature ? "Experiência signature / ativação" : "Operação premium Sampatonica",
     scopeSummary: scopeSummary(input.scope),
-    note: autoPrice
+    note: fullService
       ? `Estimativa inicial para planejamento. ${alcoholProviderLabel}. Estrutura do espaço, acesso, carta final, gelo especial, estrutura física de bar, deslocamentos e necessidades específicas podem alterar o investimento final.`
-      : "Este escopo é calculado por itens e quantidades. Para não apresentar um valor artificial, a Sampatonica confirma o investimento após revisar os detalhes do evento.",
+      : scopeNote(input.scope),
   };
 }
 
