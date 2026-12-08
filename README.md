@@ -32,7 +32,7 @@ As perguntas se adaptam ao evento escolhido. Por exemplo, um casamento não ofer
 
 ## O que foi feito ao longo do projeto
 
-- Recriei o site para ficar idêntico à versão aprovada no Lovable.
+- Desenvolvi o site completo, com a identidade visual aprovada pelo cliente.
 - Coloquei o site no ar em **sampatonica.bar**, com o domínio configurado e HTTPS.
 - Adaptei tudo para o **celular**: foto do hero antes do botão, textos legíveis, sem rolagem lateral indesejada.
 - Criei o efeito de **foto que se dissolve** no hero, para o visual ficar moderno e não "colado".
@@ -51,5 +51,3 @@ As perguntas se adaptam ao evento escolhido. Por exemplo, um casamento não ofer
 ## Tecnologia (resumo)
 
 O site usa React, TanStack Start, Tailwind e componentes shadcn/ui, e é publicado na Vercel. O passo a passo de publicação está em [DEPLOY.md](DEPLOY.md).
-
-O projeto continua conectado ao [Lovable](https://lovable.dev), então o que for enviado para a branch principal sincroniza com o editor de lá.
