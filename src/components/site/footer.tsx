@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Wordmark } from "./wordmark";
+import { SOCIAL_PROFILES } from "@/lib/seo";
 
 const services = [
   { label: "Eventos corporativos", to: "/eventos-corporativos" },
@@ -54,6 +55,18 @@ export function Footer() {
                 Contato
               </Link>
             </li>
+            {SOCIAL_PROFILES.map((url) => (
+              <li key={url}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  className="link-underline inline-block py-2 hover:text-ink-foreground md:py-0"
+                >
+                  Instagram
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>
