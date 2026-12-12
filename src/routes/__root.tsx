@@ -14,7 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { Toaster } from "@/components/ui/sonner";
-import { OG_IMAGE, SITE_URL } from "@/lib/seo";
+import { BRAND_ALIASES, OG_IMAGE, SITE_URL, SOCIAL_PROFILES } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@id": `${SITE_URL}/#website`,
           url: `${SITE_URL}/`,
           name: "Sampatonica",
-          alternateName: ["Sampa Tônica"],
+          alternateName: BRAND_ALIASES,
           inLanguage: "pt-BR",
           publisher: { "@id": `${SITE_URL}/#business` },
         }),
@@ -124,8 +124,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           image: OG_IMAGE,
           logo: `${SITE_URL}/icon-512.png`,
           name: "Sampatonica",
-          description: "Coquetelaria para marcas, empresas e eventos.",
-          areaServed: "São Paulo, Brasil",
+          alternateName: BRAND_ALIASES,
+          description:
+            "Sampatonica (Sampa Tônica): coquetelaria, bar e drinks para marcas, empresas e eventos em São Paulo.",
+          areaServed: { "@type": "City", name: "São Paulo" },
+          knowsAbout: [
+            "Coquetelaria",
+            "Bar para eventos",
+            "Eventos corporativos",
+            "Ativações de marca",
+            "Masterclasses de coquetelaria",
+            "Casamentos e celebrações",
+            "Locação de copos e material de bar",
+          ],
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Serviços Sampatonica",
+            itemListElement: [
+              "Bar para eventos corporativos",
+              "Ativações de marca com coquetelaria",
+              "Masterclasses e treinamentos de coquetelaria",
+              "Bar para casamentos e celebrações",
+              "Locação de copos e material de bar",
+              "Bar para eventos em São Paulo",
+            ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
+          },
+          ...(SOCIAL_PROFILES.length > 0 ? { sameAs: SOCIAL_PROFILES } : {}),
           address: {
             "@type": "PostalAddress",
             addressLocality: "São Paulo",

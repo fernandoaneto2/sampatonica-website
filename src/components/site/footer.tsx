@@ -18,7 +18,7 @@ export function Footer() {
         <div>
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">
-            Bar, coquetelaria e hospitality para eventos.
+            Sampatonica (Sampa Tônica): bar, coquetelaria e hospitality para eventos em São Paulo.
           </p>
           <p className="mt-4 text-sm text-ink-muted">São Paulo, Brasil</p>
         </div>
