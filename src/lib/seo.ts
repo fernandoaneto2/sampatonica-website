@@ -8,8 +8,8 @@ export const SITE_NAME = "Sampatonica";
 export const BRAND_ALIASES = ["Sampa Tônica", "Sampa Tonica", "SampaTônica"];
 /** Perfis oficiais (Instagram, LinkedIn…). Preencher com as URLs reais: entram no schema como `sameAs`. */
 export const SOCIAL_PROFILES: string[] = ["https://www.instagram.com/sampatonica/"];
-export const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
-export const OG_IMAGE_ALT = "Bartender finalizando um drink em taça — Sampatonica";
+export const OG_IMAGE = `${SITE_URL}/og-image-v2.jpg`;
+export const OG_IMAGE_ALT = "Logo da Sampatonica — On the Rocks";
 
 export const absoluteUrl = (path: string) => (path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`);
 
