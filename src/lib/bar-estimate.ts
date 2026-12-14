@@ -76,7 +76,20 @@ function backBarForPax(pax: number) {
   return Math.max(1, Math.ceil(pax / 110));
 }
 
-function menuSize(eventType: BarEstimateInput["eventType"], experience: BarEstimateInput["experience"]) {
+/**
+ * Tamanho da carta. O piso vem do tipo de evento/experiência, mas a carta nunca
+ * tem menos cocktails do que bases escolhidas: 4 destilados => no mínimo 4 cocktails.
+ */
+function menuSize(
+  eventType: BarEstimateInput["eventType"],
+  experience: BarEstimateInput["experience"],
+  drinks: BarEstimateInput["drinks"],
+) {
+  const chosenBases = drinks.filter((d) => d !== "recommend" && d !== "zero-proof").length;
+  return Math.max(baseMenuSize(eventType, experience), chosenBases);
+}
+
+function baseMenuSize(eventType: BarEstimateInput["eventType"], experience: BarEstimateInput["experience"]) {
   if (experience === "fast") return 2;
   if (experience === "full") return 3;
   if (experience === "authorial") return 4;
@@ -236,7 +249,7 @@ function scopeNote(scope: BarEstimateInput["scope"]) {
 }
 
 export function calculateEstimate(input: BarEstimateInput): BarEstimate {
-  const cocktailCount = menuSize(input.eventType, input.experience);
+  const cocktailCount = menuSize(input.eventType, input.experience, input.drinks);
   const signature = isSignature(input.eventType, input.experience);
   const bartenders = bartendersForPax(input.pax);
   const backBar = backBarForPax(input.pax);
