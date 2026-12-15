@@ -56,20 +56,21 @@ export type BarEstimate = {
 };
 
 /**
- * Equipe por porte (regra operacional da Sampatonica):
- * - até 30 pessoas: 1 bartender; de 30 a 50: 2 bartenders (sem apoio);
- * - de 50 a 80: 2 bartenders + 1 apoio;
- * - a partir de 80: ~1 bartender a cada 30 pessoas e ~1 apoio a cada 100.
+ * Equipe por porte (regra operacional da Sampatonica, sempre uma estimativa):
+ * - até 30 pessoas: 1 bartender;
+ * - de 31 a 89: 2 bartenders; o apoio entra a partir de 50 e funciona como "coringa",
+ *   cobrindo a diferença entre um bartender e outro (2 bartenders + 1 apoio dão conta até ~89);
+ * - a partir de 90: o terceiro bartender e, depois, ~1 bartender a cada 30 pessoas.
  */
 function bartendersForPax(pax: number) {
   if (pax <= 30) return 1;
-  if (pax < 80) return 2;
-  return Math.max(3, Math.ceil(pax / 30));
+  if (pax < 90) return 2;
+  return Math.floor(pax / 30);
 }
 
 function backBarForPax(pax: number) {
-  if (pax <= 50) return 0;
-  return Math.max(1, Math.ceil(pax / 100));
+  if (pax < 50) return 0;
+  return Math.max(1, Math.ceil(pax / 120));
 }
 
 /**
