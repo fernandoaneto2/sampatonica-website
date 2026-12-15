@@ -9,7 +9,9 @@ import { z } from "zod";
 
 const inputSchema = z.object({
   eventType: z.enum(["corporate", "brand", "wedding", "private", "masterclass"]),
-  pax: z.number().int().min(10).max(5000),
+  /** Ativação de marca aberta ao público não tem número de convidados: usa-se uma estação padrão. */
+  audience: z.enum(["private", "public"]).default("private"),
+  pax: z.number().int().min(10).max(5000).optional(),
   durationHours: z.number().min(1).max(12),
   experience: z.enum(["fast", "full", "authorial", "brand", "recommend"]),
   drinks: z
@@ -22,13 +24,21 @@ const inputSchema = z.object({
   scope: z.enum(["full", "bar-team", "team-only", "rental", "recommend"]),
   location: z.string().trim().min(2).max(160),
   personality: z.enum(["elegant", "vibrant", "classic", "unexpected"]),
+}).refine((value) => value.audience === "public" || value.pax !== undefined, {
+  message: "Informe o número de pessoas.",
+  path: ["pax"],
 });
 
-export type BarEstimateInput = z.infer<typeof inputSchema>;
+/** Referência para ativações abertas ao público: 1 estação padrão (2 bartenders + 1 apoio). */
+const PUBLIC_REFERENCE_PAX = 60;
+
+export type BarEstimateInput = z.input<typeof inputSchema>;
 
 export type BarEstimate = {
   format: string;
+  /** Estimativa aproximada (exibida como "~N"). */
   cocktailCount: number;
+  publicActivation: boolean;
   includeZeroProof: boolean;
   drinkDirection: string[];
   alcoholProviderLabel: string;
@@ -45,40 +55,26 @@ export type BarEstimate = {
   note: string;
 };
 
-const bartenderAnchors: [number, number][] = [
-  [20, 2],
-  [50, 2],
-  [70, 3],
-  [100, 3],
-  [120, 4],
-  [240, 6],
-  [300, 7],
-  [800, 10],
-];
-
+/**
+ * Equipe por porte (regra operacional da Sampatonica):
+ * - até 30 pessoas: 1 bartender; de 30 a 50: 2 bartenders (sem apoio);
+ * - de 50 a 80: 2 bartenders + 1 apoio;
+ * - a partir de 80: ~1 bartender a cada 30 pessoas e ~1 apoio a cada 100.
+ */
 function bartendersForPax(pax: number) {
-  if (pax <= bartenderAnchors[0]![0]) return bartenderAnchors[0]![1];
-  for (let i = 1; i < bartenderAnchors.length; i++) {
-    const [rightPax, rightStaff] = bartenderAnchors[i]!;
-    const [leftPax, leftStaff] = bartenderAnchors[i - 1]!;
-    if (pax <= rightPax) {
-      const progress = (pax - leftPax) / (rightPax - leftPax);
-      const interpolated = leftStaff + (rightStaff - leftStaff) * progress;
-      return Math.max(2, Math.round(interpolated));
-    }
-  }
-  const extraPax = pax - 800;
-  return 10 + Math.ceil(extraPax / 200);
+  if (pax <= 30) return 1;
+  if (pax < 80) return 2;
+  return Math.max(3, Math.ceil(pax / 30));
 }
 
 function backBarForPax(pax: number) {
-  if (pax <= 50) return 1;
-  return Math.max(1, Math.ceil(pax / 110));
+  if (pax <= 50) return 0;
+  return Math.max(1, Math.ceil(pax / 100));
 }
 
 /**
- * Tamanho da carta. O piso vem do tipo de evento/experiência, mas a carta nunca
- * tem menos cocktails do que bases escolhidas: 4 destilados => no mínimo 4 cocktails.
+ * Tamanho estimado da carta, sempre ligado aos destilados escolhidos:
+ * cada base rende ~2 cocktails (~1 no menu rápido). O piso vem do tipo de evento.
  */
 function menuSize(
   eventType: BarEstimateInput["eventType"],
@@ -86,7 +82,8 @@ function menuSize(
   drinks: BarEstimateInput["drinks"],
 ) {
   const chosenBases = drinks.filter((d) => d !== "recommend" && d !== "zero-proof").length;
-  return Math.max(baseMenuSize(eventType, experience), chosenBases);
+  const perBase = experience === "fast" ? 1 : 2;
+  return Math.max(baseMenuSize(eventType, experience), chosenBases * perBase);
 }
 
 function baseMenuSize(eventType: BarEstimateInput["eventType"], experience: BarEstimateInput["experience"]) {
@@ -248,7 +245,10 @@ function scopeNote(scope: BarEstimateInput["scope"]) {
   return `${common} Considera locação de material de bar; quantidades e logística são confirmadas na proposta.`;
 }
 
-export function calculateEstimate(input: BarEstimateInput): BarEstimate {
+export function calculateEstimate(rawInput: BarEstimateInput): BarEstimate {
+  const publicActivation = rawInput.eventType === "brand" && rawInput.audience === "public";
+  const pax = publicActivation ? PUBLIC_REFERENCE_PAX : (rawInput.pax ?? 0);
+  const input = { ...rawInput, pax };
   const cocktailCount = menuSize(input.eventType, input.experience, input.drinks);
   const signature = isSignature(input.eventType, input.experience);
   const bartenders = bartendersForPax(input.pax);
@@ -304,8 +304,8 @@ export function calculateEstimate(input: BarEstimateInput): BarEstimate {
     estimatedLow = roundTo50(base);
     estimatedHigh = Math.max(estimatedLow + 50, roundTo50(base * spread));
   }
-  const pricePerGuestLow = Math.round(estimatedLow / input.pax);
-  const pricePerGuestHigh = Math.round(estimatedHigh / input.pax);
+  const pricePerGuestLow = publicActivation ? null : Math.round(estimatedLow / pax);
+  const pricePerGuestHigh = publicActivation ? null : Math.round(estimatedHigh / pax);
 
   const alcoholProviderLabel =
     input.alcoholProvider === "client"
@@ -317,6 +317,7 @@ export function calculateEstimate(input: BarEstimateInput): BarEstimate {
   return {
     format: formatFor(input),
     cocktailCount,
+    publicActivation,
     includeZeroProof,
     drinkDirection: selectedDrinks,
     alcoholProviderLabel,
@@ -330,9 +331,11 @@ export function calculateEstimate(input: BarEstimateInput): BarEstimate {
     pricePerGuestHigh,
     pricingLabel: signature ? "Experiência signature / ativação" : "Operação premium Sampatonica",
     scopeSummary: scopeSummary(input.scope),
-    note: fullService
-      ? `Estimativa inicial para planejamento. ${alcoholProviderLabel}. Estrutura do espaço, acesso, carta final, gelo especial, estrutura física de bar, deslocamentos e necessidades específicas podem alterar o investimento final.`
-      : scopeNote(input.scope),
+    note: publicActivation
+      ? `Estimativa para uma estação de ativação aberta ao público, com a duração informada. ${alcoholProviderLabel}. Como o público não é fechado, o investimento final depende do número de estações, do fluxo esperado, do local e da estrutura da marca.`
+      : fullService
+        ? `Estimativa inicial para planejamento. ${alcoholProviderLabel}. Estrutura do espaço, acesso, carta final, gelo especial, estrutura física de bar, deslocamentos e necessidades específicas podem alterar o investimento final.`
+        : scopeNote(input.scope),
   };
 }
 

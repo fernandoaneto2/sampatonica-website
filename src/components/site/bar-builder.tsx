@@ -11,14 +11,16 @@ type Scope = BarEstimateInput["scope"];
 type Personality = BarEstimateInput["personality"];
 type MotionPermission = "idle" | "requesting" | "granted" | "denied" | "unavailable";
 
-type Option<T extends string> = { value: T; title: string; description?: string };
+type Option<T extends string> = { value: T; title: string; description?: string; disabled?: boolean };
+type Audience = "private" | "public";
+type StepKey = "event" | "objective" | "audience" | "pax" | "duration" | "role" | "experience" | "drinks" | "provider";
 
 const eventOptions: Option<EventType>[] = [
   { value: "corporate", title: "Evento corporativo", description: "Happy hour, confraternização ou relacionamento." },
   { value: "brand", title: "Ativação de marca", description: "Lançamento, sampling ou experiência de produto." },
   { value: "wedding", title: "Casamento", description: "Bar completo para a celebração." },
   { value: "private", title: "Celebração privada", description: "Aniversário, jantar ou encontro especial." },
-  { value: "masterclass", title: "Masterclass / Experiência", description: "Treinamento, tasting ou experiência conduzida." },
+  { value: "masterclass", title: "Masterclass / Experiência", description: "Treinamento, tasting ou experiência conduzida.", disabled: true },
 ];
 
 const experienceOptions: Option<Experience>[] = [
@@ -74,6 +76,11 @@ function providerOptionsFor(eventType: EventType | null): Option<AlcoholProvider
   );
 }
 
+const audienceOptions: Option<Audience>[] = [
+  { value: "private", title: "Restrita a convidados", description: "Evento fechado, com lista ou público definido." },
+  { value: "public", title: "Aberta ao público", description: "Quiosque, loja, shopping ou espaço de circulação livre." },
+];
+
 const activationObjectiveOptions: Option<string>[] = [
   { value: "launch", title: "Lançamento de produto", description: "Apresentar um novo produto ou uma nova linha ao público." },
   { value: "sampling", title: "Sampling / experimentação", description: "Gerar prova, experimentação e contato rápido com o produto." },
@@ -122,22 +129,29 @@ function ChoiceButton({
   active,
   title,
   description,
+  disabled,
   onClick,
 }: {
   active: boolean;
   title: string;
   description?: string | undefined;
+  disabled?: boolean | undefined;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
+      aria-disabled={disabled || undefined}
       className={[
         "relative min-h-20 border px-5 py-4 text-left transition-all duration-300",
+        disabled ? "cursor-not-allowed opacity-35" : "",
         active
           ? "border-amber bg-amber text-ink"
-          : "border-ink-border bg-transparent text-ink-foreground hover:border-ink-foreground/40 hover:bg-ink-foreground/[0.04]",
+          : disabled
+            ? "border-ink-border bg-transparent text-ink-foreground"
+            : "border-ink-border bg-transparent text-ink-foreground hover:border-ink-foreground/40 hover:bg-ink-foreground/[0.04]",
       ].join(" ")}
     >
       <span className="block text-sm font-medium">{title}</span>
@@ -191,6 +205,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [alcoholProvider, setAlcoholProvider] = useState<AlcoholProvider | null>(null);
   const [scope, setScope] = useState<Scope | null>("full");
+  const [audience, setAudience] = useState<Audience | null>(null);
   const [activationObjective, setActivationObjective] = useState<string | null>(null);
   const [activationProductRole, setActivationProductRole] = useState<string | null>(null);
   const [activationServiceFormat, setActivationServiceFormat] = useState<string | null>(null);
@@ -212,10 +227,18 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
 
   const effectivePax = customPax.trim() !== "" ? Number(customPax) : pax;
   const isBrandActivation = eventType === "brand";
-  const questionCount = 6;
+  const isPublicActivation = isBrandActivation && audience === "public";
+  const stepKeys: StepKey[] = isBrandActivation
+    ? isPublicActivation
+      ? ["event", "objective", "audience", "duration", "role", "provider"]
+      : ["event", "objective", "audience", "pax", "duration", "role", "provider"]
+    : ["event", "pax", "duration", "experience", "drinks", "provider"];
+  const questionCount = stepKeys.length;
+  const currentStep = stepKeys[step];
   const profile = eventType ? eventProfiles[eventType] : null;
   const availableExperiences = experienceOptions.filter((option) => !profile || profile.experiences.includes(option.value));
-  const activationReady = !isBrandActivation || (activationObjective !== null && activationProductRole !== null);
+  const activationReady =
+    !isBrandActivation || (activationObjective !== null && activationProductRole !== null && audience !== null);
   const activationObjectiveLabel =
     activationObjectiveOptions.find((option) => option.value === activationObjective)?.title ?? "";
   const activationProductRoleLabel =
@@ -224,9 +247,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
 
   const ready =
     eventType !== null &&
-    effectivePax !== null &&
-    Number.isFinite(effectivePax) &&
-    effectivePax >= 10 &&
+    (isPublicActivation || (effectivePax !== null && Number.isFinite(effectivePax) && effectivePax >= 10)) &&
     durationHours !== null &&
     experience !== null &&
     drinks.length > 0 &&
@@ -264,6 +285,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
     setDrinks([]);
     setAlcoholProvider(null);
     setScope("full");
+    setAudience(null);
     setActivationObjective(null);
     setActivationProductRole(null);
     setActivationServiceFormat(null);
@@ -279,7 +301,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
   };
 
   const reveal = async () => {
-    if (!ready || !eventType || !effectivePax || !durationHours || !experience || !alcoholProvider || !scope || loadingResult)
+    if (!ready || !eventType || (!effectivePax && !isPublicActivation) || !durationHours || !experience || !alcoholProvider || !scope || loadingResult)
       return;
     setLoadingResult(true);
     setShakePulse((value) => value + 1);
@@ -287,7 +309,8 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
       const estimate = await estimateBar({
         data: {
           eventType,
-          pax: effectivePax,
+          audience: isPublicActivation ? "public" : "private",
+          ...(isPublicActivation || !effectivePax ? {} : { pax: effectivePax }),
           durationHours,
           experience,
           drinks,
@@ -301,7 +324,8 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
         "sampatonica-bar-builder",
         JSON.stringify({
           eventType,
-          pax: effectivePax,
+          audience: isPublicActivation ? "public" : "private",
+          pax: isPublicActivation ? null : effectivePax,
           durationHours,
           experience,
           drinks,
@@ -417,21 +441,28 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
   };
 
   const canContinue = (() => {
-    if (step === 0) return eventType !== null;
-    if (isBrandActivation) {
-      if (step === 1) return activationObjective !== null;
-      if (step === 2) return effectivePax !== null && Number.isFinite(effectivePax) && effectivePax >= 10;
-      if (step === 3) return durationHours !== null;
-      if (step === 4) return activationProductRole !== null;
-      if (step === 5) return alcoholProvider !== null;
-      return false;
+    switch (currentStep) {
+      case "event":
+        return eventType !== null;
+      case "objective":
+        return activationObjective !== null;
+      case "audience":
+        return audience !== null;
+      case "pax":
+        return effectivePax !== null && Number.isFinite(effectivePax) && effectivePax >= 10;
+      case "duration":
+        return durationHours !== null;
+      case "role":
+        return activationProductRole !== null;
+      case "experience":
+        return experience !== null;
+      case "drinks":
+        return drinks.length > 0;
+      case "provider":
+        return alcoholProvider !== null;
+      default:
+        return false;
     }
-    if (step === 1) return effectivePax !== null && Number.isFinite(effectivePax) && effectivePax >= 10;
-    if (step === 2) return durationHours !== null;
-    if (step === 3) return experience !== null;
-    if (step === 4) return drinks.length > 0;
-    if (step === 5) return alcoholProvider !== null;
-    return false;
   })();
 
   if (!started) {
@@ -463,7 +494,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
   }
 
   const prepareProposalHandoff = () => {
-    if (typeof window === "undefined" || !result || !eventType || !effectivePax || !durationHours || !alcoholProvider)
+    if (typeof window === "undefined" || !result || !eventType || (!effectivePax && !isPublicActivation) || !durationHours || !alcoholProvider)
       return;
     const eventKey = String(eventType);
     const projectType =
@@ -484,7 +515,8 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
       createdAt: new Date().toISOString(),
       projectType,
       eventType: eventKey,
-      pax: effectivePax,
+      audience: isPublicActivation ? "public" : "private",
+      pax: isPublicActivation ? null : effectivePax,
       durationHours,
       alcoholProvider,
       alcoholProviderLabel: result.alcoholProviderLabel,
@@ -520,7 +552,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
     window.localStorage.setItem("sampatonica-proposal-prefill", JSON.stringify(proposalPrefill));
   };
 
-  if (result && ready && effectivePax) {
+  if (result && ready && (effectivePax || isPublicActivation)) {
     return (
       <section id="build-your-bar" className="scroll-mt-20 bg-ink text-ink-foreground">
         <div className="container-editorial py-10 md:py-16">
@@ -531,7 +563,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                   {isBrandActivation ? "Sua Ativação Sampatonica" : "Seu Bar Sampatonica"}
                 </p>
                 <h2 className="mt-5 font-display text-5xl leading-[0.95] md:text-6xl">
-                  {effectivePax} {isBrandActivation ? "pessoas servidas" : "pessoas"}
+                  {isPublicActivation ? "Aberta ao público" : `${effectivePax} ${isBrandActivation ? "pessoas servidas" : "pessoas"}`}
                   <span className="mt-2 block text-ink-muted">{durationHours} horas</span>
                 </h2>
                 <div className="mt-7 hidden border-t border-ink-border pt-6 lg:block">
@@ -557,6 +589,9 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                         {money(result.estimatedHigh ?? 0)}
                       </p>
                     </div>
+                    {result.publicActivation && (
+                      <p className="mt-4 text-sm text-ink-muted">referência para 1 estação de ativação padrão</p>
+                    )}
                     {result.pricePerGuestLow !== null && result.pricePerGuestHigh !== null && (
                       <p className="mt-4 text-sm text-ink-muted">
                         aproximadamente {money(result.pricePerGuestLow)} –{" "}
@@ -602,7 +637,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                     activationObjectiveLabel
                   ) : (
                     <>
-                      {result.cocktailCount} cocktails
+                      ~{result.cocktailCount} cocktails
                       {result.includeZeroProof ? " + sem álcool" : ""}
                     </>
                   )}
@@ -614,7 +649,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
               </div>
               <div className="border-r border-ink-border p-4 sm:border-r md:p-5">
                 <p className="eyebrow text-ink-muted">Apoio</p>
-                <p className="mt-2 text-sm">{result.backBar}</p>
+                <p className="mt-2 text-sm">{result.backBar > 0 ? result.backBar : "Não necessário"}</p>
               </div>
               <div className="border-r border-ink-border p-4 md:p-5">
                 <p className="eyebrow text-ink-muted">Produção</p>
@@ -711,7 +746,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 />
               </div>
 
-              {step === 0 && (
+              {currentStep === "event" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Que tipo de evento estamos criando?</h2>
                   <div className="mt-9 grid gap-2 sm:grid-cols-2">
@@ -721,6 +756,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                         active={eventType === option.value}
                         title={option.title}
                         description={option.description}
+                        disabled={option.disabled}
                         onClick={() => selectEvent(option.value)}
                       />
                     ))}
@@ -728,7 +764,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {((!isBrandActivation && step === 1) || (isBrandActivation && step === 2)) && (
+              {currentStep === "pax" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">
                     {isBrandActivation
@@ -777,7 +813,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {((!isBrandActivation && step === 2) || (isBrandActivation && step === 3)) && (
+              {currentStep === "duration" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">
                     {isBrandActivation
@@ -804,7 +840,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {!isBrandActivation && step === 3 && (
+              {currentStep === "experience" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Que experiência você quer oferecer?</h2>
                   <div className="mt-9 grid gap-2 sm:grid-cols-2">
@@ -821,7 +857,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {!isBrandActivation && step === 4 && (
+              {currentStep === "drinks" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Quais bebidas devem orientar a carta?</h2>
                   <p className="mt-5 text-sm leading-relaxed text-ink-muted">Você pode escolher mais de uma.</p>
@@ -838,7 +874,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {step === 5 && (
+              {currentStep === "provider" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Quem fornece os destilados principais?</h2>
                   <p className="mt-5 text-sm leading-relaxed text-ink-muted">
@@ -858,7 +894,7 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {isBrandActivation && step === 1 && (
+              {currentStep === "objective" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Qual é o objetivo da ativação?</h2>
                   <p className="mt-5 text-sm leading-relaxed text-ink-muted">
@@ -884,7 +920,27 @@ export function BarBuilder({ autoStart = false }: { autoStart?: boolean } = {}) 
                 </>
               )}
 
-              {isBrandActivation && step === 4 && (
+              {currentStep === "audience" && (
+                <>
+                  <h2 className="text-3xl leading-tight md:text-5xl">A ativação será aberta ao público?</h2>
+                  <p className="mt-5 text-sm leading-relaxed text-ink-muted">
+                    Em ações abertas ao público não dá para saber quantas pessoas passarão pelo bar.
+                  </p>
+                  <div className="mt-9 grid gap-2 sm:grid-cols-2">
+                    {audienceOptions.map((option) => (
+                      <ChoiceButton
+                        key={option.value}
+                        active={audience === option.value}
+                        title={option.title}
+                        description={option.description}
+                        onClick={() => setAudience(option.value)}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {currentStep === "role" && (
                 <>
                   <h2 className="text-3xl leading-tight md:text-5xl">Como o produto entra na experiência?</h2>
                   <div className="mt-9 grid gap-2 sm:grid-cols-2">
